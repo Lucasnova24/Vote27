@@ -104,7 +104,7 @@ export const PROGRAMMES_2027: Record<string, Programme> = {
   'Dominique de Villepin': {
     kind: '2027',
     programmeLabel: '« Réussir à nouveau » (La France humaniste), 258 propositions, présenté le 20 novembre 2026',
-    note: 'Sélection de mesures numérotées tirées de la version web officielle (4 parties, 25 chapitres, 258 propositions) et de l’analyse de LCP ; ce n’est pas le texte intégral. Aucun PDF du programme n’a été retrouvé : il est publié sous forme de chapitres web.',
+    note: 'Résumé : sélection de mesures numérotées (4 parties, 25 chapitres, 258 propositions) tirées de la version web officielle et de l’analyse de LCP. Le PDF ci-dessous est une copie de cette version web (page d’accueil + 25 chapitres, générée le 8 décembre 2026), pas un document édité par la campagne.',
     themes: {
       Institutions: {
         resume: 'Référendums réguliers et référendum citoyen après débat d’un an, vote à 16 ans, vote obligatoire sans sanction avec reconnaissance du vote blanc, rétablissement de l’ENA.',
@@ -184,7 +184,12 @@ export const PROGRAMMES_2027: Record<string, Programme> = {
       'Droit de vote à 16 ans et vote obligatoire sans sanction',
       'Rétablir l’ENA et l’impôt sur la fortune',
     ],
-    pdfs: [],
+    pdfs: [
+      {
+        label: 'Réussir à nouveau, version web complète (145 p.)',
+        url: 'https://drive.google.com/file/d/12dUjZryhF0HITqGSZ9Su3dt8JOH09_2D/view',
+      },
+    ],
     sources: [
       { label: 'La France humaniste – Réussir à nouveau (version web officielle)', url: 'https://lafrancehumaniste.fr/programme/reussir-a-nouveau/' },
       { label: 'villepin.fr', url: 'https://villepin.fr/#projet' },
