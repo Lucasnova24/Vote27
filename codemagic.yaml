@@ -13,11 +13,11 @@ workflows:
     environment:
       node: 22
       xcode: latest
-      groups:
-        # Groupe de variables Codemagic « supabase_public » :
-        #   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (clé anon publique)
-        - supabase_public
       vars:
+        # Valeurs PUBLIQUES (la clé anon est de toute façon embarquée dans l'app) :
+        # définies ici car les « Global variables » de Codemagic exigent un abonnement Team.
+        VITE_SUPABASE_URL: "https://yosugexicakibhkkxdey.supabase.co"
+        VITE_SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlvc3VnZXhpY2FraWJoa2t4ZGV5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNjA3NDgsImV4cCI6MjEwNzczNjc0OH0.H6kMn6xj9Mj37YfB2467khN91Cevh8iuFKdYIjB-_Ns"
         # Identifiant de l'app (Apple ID numérique) : App Store Connect > Informations sur l'app.
         APP_STORE_APPLE_ID: "6844513539"
       ios_signing:
