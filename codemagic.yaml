@@ -33,12 +33,11 @@ workflows:
           npx cap sync ios
       - name: Appliquer la signature
         script: xcode-project use-profiles
-      - name: Numéro de build = dernier + 1
+      - name: Numéro de build = numéro de build Codemagic
         script: |
-          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
-          NEXT=$(( ${LATEST:-0} + 1 ))
-          echo "Build number: $NEXT"
-          perl -pi -e "s/CURRENT_PROJECT_VERSION = [0-9]+;/CURRENT_PROJECT_VERSION = $NEXT;/g" ios/App/App.xcodeproj/project.pbxproj
+          # $BUILD_NUMBER augmente à chaque build Codemagic : toujours > au précédent envoi.
+          echo "Build number: $BUILD_NUMBER"
+          perl -pi -e "s/CURRENT_PROJECT_VERSION = [0-9]+;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" ios/App/App.xcodeproj/project.pbxproj
       - name: Construire l'IPA
         script: |
           xcode-project build-ipa \
