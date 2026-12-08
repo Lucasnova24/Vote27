@@ -3,7 +3,8 @@ import type { AppActions } from '../useAppState'
 import type { AppState } from '../types'
 import { CANDS, THEMES, THEME_STYLE } from '../data'
 import { useCandidatePositions } from '../lib/useCandidatePositions'
-import { PROGRAMMES_2022, KIND_LABEL } from '../programmes2022'
+import { KIND_LABEL } from '../programmes2022'
+import { PROGRAMMES } from '../programmes'
 import StatusTag from './StatusTag'
 import { ChevronRight } from './Icons'
 
@@ -60,7 +61,7 @@ export default function ProgrammesComparatif({ state: s, actions, isWeb }: Props
       <div style={{ display: 'grid', gap: 12, gridTemplateColumns: isWeb ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' }}>
         {shown.map((c) => {
           const pos = positions?.find((p) => p.candidate_name === c.name && p.theme === s.theme) ?? null
-          const prog = PROGRAMMES_2022[c.name]
+          const prog = PROGRAMMES[c.name]
           const th = prog?.themes[s.theme]
           const n = th?.mesures.length ?? 0
           return (
@@ -85,7 +86,7 @@ export default function ProgrammesComparatif({ state: s, actions, isWeb }: Props
                 <div className="stk" style={{ gap: 10 }}>
                   <div style={{ fontSize: 14.5, lineHeight: 1.5, color: '#14162B' }}>{th.resume}</div>
                   <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-                    <span className="tag" style={{ background: '#EFEBE2', color: '#454A66' }}>{prog.kind === 'propre' ? 'Programme 2022' : 'Programme 2022 · ' + KIND_LABEL[prog.kind]}</span>
+                    <span className="tag" style={{ background: '#EFEBE2', color: '#454A66' }}>{prog.kind === '2027' ? 'Programme 2027' : prog.kind === 'propre' ? 'Programme 2022' : 'Programme 2022 · ' + KIND_LABEL[prog.kind]}</span>
                   </div>
                 </div>
               ) : prog && prog.kind === 'aucun' ? (

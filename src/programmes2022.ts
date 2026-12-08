@@ -4,7 +4,7 @@
 // les programmes 2027 : à remplacer au fur et à mesure de leur publication.
 // Source des données : fiches du dossier Drive « Programmes 2022 ».
 
-export type ProgrammeKind = 'propre' | 'soutien' | 'parti' | 'partiel' | 'aucun'
+export type ProgrammeKind = 'propre' | 'soutien' | 'parti' | 'partiel' | 'aucun' | '2027'
 
 export interface ProgrammeTheme {
   resume: string
@@ -33,6 +33,7 @@ export const KIND_LABEL: Record<ProgrammeKind, string> = {
   parti: 'Programme du parti',
   partiel: 'Programme partiel',
   aucun: 'Pas de programme 2022',
+  '2027': 'Son programme 2027',
 }
 
 export const PROGRAMMES_2022: Record<string, Programme> = {

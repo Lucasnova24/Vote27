@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { AppActions } from '../useAppState'
 import type { AppState } from '../types'
 import { CANDS, THEMES, THEME_STYLE } from '../data'
-import { PROGRAMMES_2022, KIND_LABEL } from '../programmes2022'
+import { KIND_LABEL } from '../programmes2022'
+import { PROGRAMMES } from '../programmes'
 import type { ProgrammeTheme } from '../programmes2022'
 import { backLink, h1Size, flowWrap } from '../styles'
 import StatusTag from '../components/StatusTag'
@@ -60,7 +61,7 @@ export default function Candidat({ state: s, actions, isWeb }: Props) {
       </div>
     )
   }
-  const prog = PROGRAMMES_2022[c.name]
+  const prog = PROGRAMMES[c.name]
   const hasContent = !!prog && prog.kind !== 'aucun'
   const themed = prog ? THEMES.filter((t) => prog.themes[t] && (prog.themes[t].resume || prog.themes[t].mesures.length > 0)) : []
   const total = prog ? THEMES.reduce((n, t) => n + (prog.themes[t]?.mesures.length ?? 0), 0) + prog.autres.length : 0
@@ -169,7 +170,9 @@ export default function Candidat({ state: s, actions, isWeb }: Props) {
       )}
 
       <div style={{ fontSize: 12.5, color: '#5C617B', lineHeight: 1.45 }}>
-        Résumé établi à partir du programme 2022 et de sources de presse ; ce n'est pas le programme 2027. À vérifier dans le document d'origine.
+        {prog && prog.kind === '2027'
+          ? 'Résumé établi à partir du programme 2027 publié et de sources de presse ; ce n\'est pas le texte intégral. À vérifier dans le document d\'origine.'
+          : 'Résumé établi à partir du programme 2022 et de sources de presse ; ce n\'est pas le programme 2027. À vérifier dans le document d\'origine.'}
       </div>
     </div>
   )
