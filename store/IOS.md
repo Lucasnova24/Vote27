@@ -30,6 +30,21 @@ Authentication → Providers → Apple : activer ; **Client IDs** = `com.novapar
 (+ Services ID si flux web, séparés par une virgule). Le *secret* (JWT généré avec Team ID, Key ID, Services ID et
 le `.p8`, durée max 6 mois) n'est nécessaire que pour le flux web ; la connexion native iOS n'en a pas besoin.
 
+## 4 bis. Notifications push (APNs)
+1. **Apple Developer → Identifiers →** l'App ID → cocher **Push Notifications** → Save.
+2. **Keys → +** : cocher **Apple Push Notifications service (APNs)** → télécharger le `.p8` (une seule fois),
+   noter le **Key ID** et le **Team ID** (en haut à droite du portail).
+3. Supabase → SQL Editor : exécuter `supabase/notifications_apns.sql`.
+4. Déployer la fonction et poser les secrets :
+   ```
+   supabase functions deploy send-notifications --no-verify-jwt
+   supabase secrets set APNS_KEY_P8="$(cat AuthKey_XXXXXXXXXX.p8)" APNS_KEY_ID=XXXXXXXXXX \
+     APNS_TEAM_ID=YYYYYYYYYY APNS_BUNDLE_ID=com.novaparticipations.petitvote
+   ```
+5. Relancer un build Codemagic (le profil de distribution est régénéré avec Push), l'installer via TestFlight,
+   ouvrir l'app, accepter la demande de notifications, puis tester avec une ligne dans `notifications_planning`.
+Les builds TestFlight/App Store utilisent l'APNs de **production** ; la fonction essaie le sandbox en repli (builds Xcode de dev).
+
 ## 5. Fiche App Store (voir `fiches-stores.md`, `captures-ecran.md`)
 - Sous-titre, texte promotionnel, description, mots-clés, catégorie : `fiches-stores.md`.
 - Captures iPhone 6,9" (obligatoires), icône 1024 (déjà dans le projet via `resources/`).
