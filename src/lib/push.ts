@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient'
-import { isNative } from './native'
+import { PushNotifications } from '@capacitor/push-notifications'
+import { isNative, nativePlatform } from './native'
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
 
@@ -9,6 +10,10 @@ export type PushStatus =
   | 'denied'        // permission refusée dans le navigateur
   | 'off'           // possible mais pas (encore) activé
   | 'on'            // activé sur cet appareil
+
+// Push natif (APNs) : uniquement dans l'app iOS Capacitor. Android n'est pas
+// configuré (il faudrait Firebase / google-services.json).
+const nativePush = isNative && nativePlatform === 'ios'
 
 function isIos(): boolean {
   const ua = navigator.userAgent
@@ -33,7 +38,79 @@ export function registerServiceWorker() {
   })
 }
 
+// ── Push natif iOS (APNs) ───────────────────────────────────
+// Le token d'appareil est enregistré dans Supabase (table device_tokens) via la
+// fonction register_device_token ; l'Edge Function send-notifications l'utilise.
+const NATIVE_TOKEN_KEY = 'mpv_apns_token'
+
+function storedNativeToken(): string | null {
+  try { return localStorage.getItem(NATIVE_TOKEN_KEY) } catch { return null }
+}
+
+function storeNativeToken(token: string | null) {
+  try {
+    if (token) localStorage.setItem(NATIVE_TOKEN_KEY, token)
+    else localStorage.removeItem(NATIVE_TOKEN_KEY)
+  } catch { /* storage unavailable */ }
+}
+
+// Demande au système un token APNs (la permission doit déjà être accordée).
+function fetchNativeToken(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const handles: Promise<{ remove: () => Promise<void> }>[] = []
+    const cleanup = () => handles.forEach((h) => h.then((x) => x.remove()).catch(() => {}))
+    const timer = setTimeout(() => { cleanup(); reject(new Error('Délai dépassé (token APNs)')) }, 15000)
+    handles.push(PushNotifications.addListener('registration', (t) => {
+      clearTimeout(timer); cleanup(); resolve(t.value)
+    }))
+    handles.push(PushNotifications.addListener('registrationError', (e) => {
+      clearTimeout(timer); cleanup(); reject(new Error(e.error))
+    }))
+    PushNotifications.register().catch((e) => { clearTimeout(timer); cleanup(); reject(e) })
+  })
+}
+
+async function saveNativeToken(token: string): Promise<void> {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Pas de session')
+  const { error } = await supabase.rpc('register_device_token', { p_token: token, p_platform: 'ios' })
+  if (error) throw error
+  storeNativeToken(token)
+}
+
+async function nativeStatus(): Promise<PushStatus> {
+  const { receive } = await PushNotifications.checkPermissions()
+  if (receive === 'denied') return 'denied'
+  return receive === 'granted' && storedNativeToken() ? 'on' : 'off'
+}
+
+async function enableNativePush(): Promise<PushStatus> {
+  let { receive } = await PushNotifications.checkPermissions()
+  if (receive !== 'granted') receive = (await PushNotifications.requestPermissions()).receive
+  if (receive !== 'granted') return nativeStatus()
+  await saveNativeToken(await fetchNativeToken())
+  return 'on'
+}
+
+async function disableNativePush(): Promise<PushStatus> {
+  const token = storedNativeToken()
+  if (token) await supabase.rpc('unregister_device_token', { p_token: token })
+  storeNativeToken(null)
+  await PushNotifications.unregister().catch(() => {})
+  return nativeStatus()
+}
+
+// Active à chaque lancement : le token APNs peut changer, et il doit être
+// rattaché au compte courant (reconnexion, autre compte sur le même iPhone).
+async function syncNativePush(): Promise<void> {
+  if (!storedNativeToken()) return // jamais activé (ou désactivé) sur cet appareil
+  const { receive } = await PushNotifications.checkPermissions()
+  if (receive !== 'granted') return
+  await saveNativeToken(await fetchNativeToken())
+}
+
 export async function getPushStatus(): Promise<PushStatus> {
+  if (nativePush) return nativeStatus()
   if (isNative) return 'unsupported'
   if (isIos() && !isStandalone()) return 'needs-install'
   if (!pushSupported()) return 'unsupported'
@@ -68,6 +145,7 @@ async function saveSubscription(sub: PushSubscription): Promise<void> {
 
 // À appeler depuis un geste de l'utilisateur (obligatoire sur iOS).
 export async function enablePush(): Promise<PushStatus> {
+  if (nativePush) return enableNativePush()
   if (!pushSupported()) return getPushStatus()
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return getPushStatus()
@@ -83,6 +161,7 @@ export async function enablePush(): Promise<PushStatus> {
 }
 
 export async function disablePush(): Promise<PushStatus> {
+  if (nativePush) return disableNativePush()
   const reg = await navigator.serviceWorker.ready
   const sub = await reg.pushManager.getSubscription()
   if (sub) {
@@ -96,6 +175,7 @@ export async function disablePush(): Promise<PushStatus> {
 // reconnexion ou la création d'un compte depuis une session invitée).
 export async function syncPushSubscription(): Promise<void> {
   try {
+    if (nativePush) return await syncNativePush()
     if ((await getPushStatus()) !== 'on') return
     const reg = await navigator.serviceWorker.ready
     const sub = await reg.pushManager.getSubscription()
