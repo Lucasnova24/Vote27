@@ -19,7 +19,7 @@ workflows:
         - supabase_public
       vars:
         # Identifiant de l'app (Apple ID numérique) : App Store Connect > Informations sur l'app.
-        APP_STORE_APPLE_ID: "0000000000"
+        APP_STORE_APPLE_ID: "6844513539"
       ios_signing:
         distribution_type: app_store
         # Doit être égal à app.config.json > appId
