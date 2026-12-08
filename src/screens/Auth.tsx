@@ -7,8 +7,8 @@ import { AppleLogo, GoogleLogo } from '../components/Icons'
 import { maxDobIso } from '../lib/age'
 import { isNative, nativePlatform } from '../lib/native'
 
-// Bouton « Continuer avec Apple » masqué tant que Sign in with Apple n'est pas relié (Supabase/Apple Developer).
-const SHOW_APPLE_SIGN_IN = false
+// Bouton « Continuer avec Apple » (masqué sur Android natif).
+const SHOW_APPLE_SIGN_IN = true
 
 interface Props {
   state: AppState

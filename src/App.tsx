@@ -64,6 +64,27 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   })
 
+  // Swipe-back geste : glisser depuis le bord gauche revient à l'écran précédent
+  // (WKWebView sur iOS n'active pas ce geste de lui-même).
+  useEffect(() => {
+    let sx = 0, sy = 0, tracking = false
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0]
+      tracking = e.touches.length === 1 && t.clientX < 32
+      sx = t.clientX; sy = t.clientY
+    }
+    const onEnd = (e: TouchEvent) => {
+      if (!tracking) return
+      tracking = false
+      const t = e.changedTouches[0]
+      const dx = t.clientX - sx, dy = Math.abs(t.clientY - sy)
+      if (dx > 70 && dy < dx * 0.6 && history.state && 'tab' in history.state && lastNav.current !== null) history.back()
+    }
+    window.addEventListener('touchstart', onStart, { passive: true })
+    window.addEventListener('touchend', onEnd, { passive: true })
+    return () => { window.removeEventListener('touchstart', onStart); window.removeEventListener('touchend', onEnd) }
+  }, [])
+
   if (s.loading) return <LoadingScreen />
 
   const displayName = getDisplayName(s)
