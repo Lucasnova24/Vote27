@@ -572,23 +572,6 @@ export function useAppState() {
     back()
   }
 
-  // Comptes Google/Apple : la date de naissance n'est pas fournie par le fournisseur.
-  const submitDobGate = () => {
-    const s = stateRef.current
-    const uid = userIdRef.current
-    if (!uid) return
-    if (!s.authDob) return update({ authError: 'Indique ta date de naissance.' })
-    update({ authBusy: true, authError: null })
-    ;(async () => {
-      const { data, error } = await supabase.from('profiles').update({ date_naissance: s.authDob }).eq('id', uid).select('id')
-      if (error || !data?.length) {
-        logIfError('profiles dob update')({ error: error ?? { message: 'no row updated' } })
-        return update({ authBusy: false, authError: "L'enregistrement a échoué. Réessaie." })
-      }
-      update({ authBusy: false })
-    })()
-  }
-
   const logout = () => {
     supabase.auth.signOut().then(logIfError('signOut'))
   }
@@ -613,7 +596,7 @@ export function useAppState() {
       go, restore, openRoute, openDebate, openAgendaEvent, openCandidate, backToProgrammes, back, vote, answer, next, bAnswer, bStart, bRestart,
       markRead, setFilter, setTheme, setDebPick, pickFirstRound,
       toggleReminder,
-      authGoogle, authApple, authGuest, deleteAccount, submitAuth, submitDobGate, toggleAuthView,
+      authGoogle, authApple, authGuest, deleteAccount, submitAuth, toggleAuthView,
       setAuthFirst, setAuthLast, setAuthPseudo, setAuthEmail, setAuthPass, setAuthDob, setAuthSex,
       setProfileVille, setProfileRegion, setProfilePays, setProfileCP, setProfileTel, setProfileInterets,
       saveProfileExtra,
