@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { enablePush, getPushStatus, syncPushSubscription, type PushStatus } from '../lib/push'
-import { isStandalone } from '../lib/install'
 import { markClosed, wasClosed } from '../lib/dismissed'
 
-// Fenêtre affichée au lancement de l'appli depuis l'écran d'accueil : un appui sur le bouton
+// Fenêtre affichée dès la première connexion (écran d'accueil) : un appui sur le bouton
 // déclenche la demande d'autorisation du téléphone. Une seule fois (croix pour la fermer) ;
 // elle ne s'affiche pas si les notifications sont déjà activées, bloquées ou non supportées.
 export default function NotificationsPrompt() {
@@ -21,7 +20,7 @@ export default function NotificationsPrompt() {
     }
   }, [])
 
-  if (closed || status !== 'off' || !isStandalone()) return null
+  if (closed || status !== 'off') return null
 
   const close = () => {
     markClosed('push')
@@ -51,7 +50,7 @@ export default function NotificationsPrompt() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         <div style={{ fontSize: 40, lineHeight: 1 }} aria-hidden="true">🔔</div>
-        <div className="dsp" style={{ fontSize: 24, lineHeight: 1.15, fontWeight: 700 }}>Active les notifications</div>
+        <div className="dsp" style={{ fontSize: 22, lineHeight: 1.2, fontWeight: 700 }}>Pour une expérience optimale, activez les notifications</div>
         <div style={{ fontSize: 15, lineHeight: 1.55, color: '#454A66' }}>
           Reçois un rappel pour la question du jour, les événements de l'agenda et le vote de la semaine. Un seul appui, puis « Autoriser ».
         </div>
