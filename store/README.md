@@ -20,7 +20,7 @@ URL à saisir dans App Store Connect / Play Console : `/confidentialite.html` (p
 
 ⚠️ Champs encore surlignés en jaune (`<mark>`) à compléter, puis retirer le surlignage :
 `grep -n "<mark>" public/*.html`
-- téléphone (mentions légales ; SIREN et siège repris du Kbis ; n° de TVA retiré car absent du Kbis : à ajouter s'il est attribué) ;
+- (téléphone volontairement non publié ; SIREN et siège repris du Kbis ; n° de TVA retiré car absent du Kbis : à ajouter s'il est attribué) ;
 - vérifier que Vercel est bien l'hébergeur du site ;
 
 Signalement de contenus : exécuter `supabase/reports.sql` (table `content_reports` + RPC `report_content`).
