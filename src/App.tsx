@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useAppState } from './useAppState'
 import { useIsWeb } from './useIsWeb'
 import { ACCENT, SHOW_POINTS } from './data'
@@ -45,6 +45,29 @@ export default function App() {
   // swipe-back moves between screens instead of leaving the app.
   const navKey = s.route ? `${s.route}:${s.debateSlug ?? ''}:${s.agendaSlug ?? ''}:${s.candidateName ?? ''}` : s.tab
   const lastNav = useRef<string | null>(null)
+  // Retour arrière : l'écran quitté reste affiché par-dessus et s'estompe
+  // pendant que l'écran précédent apparaît en fondu (au lieu d'un affichage sec).
+  const goingBack = useRef(false)
+  const latest = useRef<{ key: string; node: ReactNode } | null>(null)
+  const committed = useRef<{ key: string; node: ReactNode } | null>(null)
+  const [leaving, setLeaving] = useState<{ key: string; node: ReactNode } | null>(null)
+  const [backIn, setBackIn] = useState(false)
+  const leaveTimer = useRef<number | undefined>(undefined)
+  useLayoutEffect(() => {
+    const prev = committed.current
+    committed.current = latest.current
+    if (goingBack.current && prev && prev.key !== navKey) {
+      setLeaving(prev)
+      setBackIn(true)
+      window.clearTimeout(leaveTimer.current)
+      leaveTimer.current = window.setTimeout(() => { setLeaving(null); setBackIn(false) }, 480)
+    } else {
+      setLeaving(null)
+      setBackIn(false)
+    }
+    goingBack.current = false
+  }, [navKey])
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), [])
   useEffect(() => {
     if (!s.authed) return
     const entry = { tab: s.tab, route: s.route, debateSlug: s.debateSlug, agendaSlug: s.agendaSlug, candidateName: s.candidateName }
@@ -56,6 +79,7 @@ export default function App() {
     const onPop = (e: PopStateEvent) => {
       const h = e.state
       if (!h || !('tab' in h)) return
+      goingBack.current = true
       lastNav.current = h.route ? `${h.route}:${h.debateSlug ?? ''}:${h.agendaSlug ?? ''}:${h.candidateName ?? ''}` : h.tab
       actions.restore(h)
     }
@@ -117,6 +141,8 @@ export default function App() {
   else if (s.tab === 'quiz') screen = <QuizTab state={s} actions={actions} isWeb={isWeb} />
   else screen = <Profil state={s} actions={actions} isWeb={isWeb} />
 
+  latest.current = { key: navKey, node: screen }
+
   return (
     <div style={{ display: 'flex', height: 'calc(100dvh - env(safe-area-inset-top, 0px))', background: '#F6F4EE', color: '#14162B', fontFamily: "'Hanken Grotesk',system-ui,sans-serif", overflow: 'hidden' }}>
       {isWeb && (
@@ -153,8 +179,11 @@ export default function App() {
         </div>
 
         <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'none' }}>
-          <div style={{ width: '100%', margin: '0 auto', padding: isWeb ? '20px 40px 56px' : '10px 16px 28px', maxWidth: isWeb ? 1100 : 'none' }}>
-            <div key={navKey} className={s.route ? 'screen-in-route' : 'screen-in'}>{screen}</div>
+          <div style={{ width: '100%', margin: '0 auto', padding: isWeb ? '20px 40px 56px' : '10px 16px 28px', maxWidth: isWeb ? 1100 : 'none', position: 'relative' }}>
+            {leaving && (
+              <div key={'leave-' + leaving.key} aria-hidden="true" className="screen-out-back" style={{ position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'none', padding: 'inherit', boxSizing: 'border-box' }}>{leaving.node}</div>
+            )}
+            <div key={navKey} className={backIn ? 'screen-in-back' : s.route ? 'screen-in-route' : 'screen-in'}>{screen}</div>
           </div>
         </div>
 

@@ -236,19 +236,46 @@ const SLIDES: { key: string; kicker: string; title: string; text: string; visual
 ]
 
 const DELAY = 6500
+const TRANSITION = 650
 
 const arrowStyle: React.CSSProperties = {
   width: 40, height: 40, borderRadius: '50%', flex: 'none', display: 'grid', placeItems: 'center',
   background: 'rgba(255,255,255,.12)', border: '1px solid rgba(255,255,255,.22)', color: '#fff',
 }
 
+function SlideBody({ slide }: { slide: (typeof SLIDES)[number] }) {
+  return (
+    <>
+      <div className="stk" style={{ gap: 16, flex: '1 1 300px', maxWidth: 460 }}>
+        <span className="eyebrow" style={{ color: '#B8C0F5' }}>{slide.kicker}</span>
+        <div className="dsp" style={{ fontSize: 46, lineHeight: 1.03, fontWeight: 800 }}>{slide.title}</div>
+        <div style={{ fontSize: 16, lineHeight: 1.55, color: '#C9CEEE' }}>{slide.text}</div>
+      </div>
+      <div style={{ flex: '0 0 auto', display: 'grid', placeItems: 'center' }}>{slide.visual}</div>
+    </>
+  )
+}
+
 export default function AuthShowcase() {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
+  // Transition : l'ancien écran reste affiché et s'estompe pendant que le
+  // nouveau arrive, dans le sens du mouvement (avant ou arrière).
+  const [out, setOut] = useState<{ idx: number; dir: 1 | -1 } | null>(null)
+  const outTimer = useRef<number | undefined>(undefined)
 
-  const go = (n: number) => setI((n + SLIDES.length) % SLIDES.length)
-  const next = () => go(i + 1)
-  const prev = () => go(i - 1)
+  const goTo = (n: number, dir: 1 | -1) => {
+    const target = (n + SLIDES.length) % SLIDES.length
+    if (target === i) return
+    setOut({ idx: i, dir })
+    setI(target)
+    window.clearTimeout(outTimer.current)
+    outTimer.current = window.setTimeout(() => setOut(null), TRANSITION)
+  }
+  useEffect(() => () => window.clearTimeout(outTimer.current), [])
+  const go = (n: number) => goTo(n, n > i ? 1 : -1)
+  const next = () => goTo(i + 1, 1)
+  const prev = () => goTo(i - 1, -1)
 
   // Le minuteur suit la barre : temps restant conservé pendant la pause.
   const remaining = useRef(DELAY)
@@ -257,7 +284,7 @@ export default function AuthShowcase() {
     if (paused) return
     if (lastSlide.current !== i) { lastSlide.current = i; remaining.current = DELAY }
     const start = Date.now()
-    const id = window.setTimeout(() => go(i + 1), remaining.current)
+    const id = window.setTimeout(() => goTo(i + 1, 1), remaining.current)
     return () => {
       window.clearTimeout(id)
       remaining.current = Math.max(0, remaining.current - (Date.now() - start))
@@ -279,17 +306,32 @@ export default function AuthShowcase() {
 
       <div style={{ position: 'relative' }}><Brand size={44} dark /></div>
 
-      <div key={slide.key} className="rise" style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', gap: 36, flexWrap: 'wrap', justifyContent: 'center' }}>
-        <div className="stk" style={{ gap: 16, flex: '1 1 300px', maxWidth: 460 }}>
-          <span className="eyebrow" style={{ color: '#B8C0F5' }}>{slide.kicker}</span>
-          <div className="dsp" style={{ fontSize: 46, lineHeight: 1.03, fontWeight: 800 }}>{slide.title}</div>
-          <div style={{ fontSize: 16, lineHeight: 1.55, color: '#C9CEEE' }}>{slide.text}</div>
+      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'grid' }}>
+        {out && (
+          <div
+            key={'out-' + out.idx}
+            aria-hidden="true"
+            className="auth-slide"
+            style={{ gridArea: '1 / 1', pointerEvents: 'none', ['--dx' as string]: `${-out.dir * 70}px`, animation: `authOut ${TRANSITION}ms cubic-bezier(.4,0,.2,1) forwards` }}
+          >
+            <SlideBody slide={SLIDES[out.idx]} />
+          </div>
+        )}
+        <div
+          key={slide.key}
+          className="auth-slide"
+          style={{ gridArea: '1 / 1', ['--dx' as string]: `${(out ? out.dir : 1) * 70}px`, animation: out ? `authIn ${TRANSITION}ms cubic-bezier(.22,.8,.3,1) both` : 'none' }}
+        >
+          <SlideBody slide={slide} />
         </div>
-        <div style={{ flex: '0 0 auto', display: 'grid', placeItems: 'center' }}>{slide.visual}</div>
       </div>
 
       <div style={{ position: 'relative' }} className="stk">
-        <style>{`@keyframes authFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }`}</style>
+        <style>{`@keyframes authFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes authIn { from { opacity: 0; transform: translateX(var(--dx)) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes authOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(var(--dx)) scale(.97); } }
+.auth-slide { display: flex; align-items: center; gap: 36px; flex-wrap: wrap; justify-content: center; min-height: 0; will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) { .auth-slide { animation-duration: 1ms !important; } }`}</style>
         <div className="row" style={{ gap: 12 }}>
           <button type="button" onClick={prev} aria-label="Explication précédente" className="press" style={arrowStyle}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>

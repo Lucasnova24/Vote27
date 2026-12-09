@@ -141,6 +141,10 @@ input[type=range]::-webkit-slider-thumb {
 @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes screenInRoute { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
 .screen-in { animation: screenIn .26s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes screenInBack { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+@keyframes screenOutBack { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(34px); } }
+.screen-in-back { animation: screenInBack .45s cubic-bezier(.22,.8,.3,1) both; }
+.screen-out-back { animation: screenOutBack .4s cubic-bezier(.4,0,.2,1) forwards; }
 .screen-in-route { animation: screenInRoute .3s cubic-bezier(.2,.8,.2,1) both; }
 
 @media (prefers-reduced-motion: reduce) {
