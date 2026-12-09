@@ -480,7 +480,29 @@ export function useAppState() {
 
   // Suppression définitive du compte (exigée par Apple et Google) : RPC
   // delete_my_account (supabase/account_deletion.sql) puis déconnexion locale.
+  // Compte Apple sur iOS natif : Apple exige aussi la révocation du jeton Sign in with Apple.
+  // On redemande une autorisation (code à usage unique) que l'Edge Function revoke-apple
+  // échange contre un refresh token puis révoque.
   const deleteAccount = async (): Promise<string | null> => {
+    if (stateRef.current.authProvider === 'apple' && isNative && nativePlatform === 'ios') {
+      let code = ''
+      try {
+        const { response } = await SignInWithApple.authorize({
+          clientId: appConfig.appId,
+          redirectURI: 'https://invalid.example/unused',
+          scopes: '',
+        })
+        code = response.authorizationCode
+      } catch (e) {
+        const msg = String((e as { message?: string })?.message ?? e)
+        return /cancel|1001/i.test(msg)
+          ? 'Confirme avec Apple pour supprimer ton compte.'
+          : 'La confirmation Apple a échoué. Réessaie.'
+      }
+      const { error: revokeError } = await supabase.functions.invoke('revoke-apple', { body: { code } })
+      // Un échec de révocation ne doit pas empêcher l'effacement des données (droit à l'effacement).
+      if (revokeError) console.error('[supabase] revoke-apple:', revokeError.message)
+    }
     const { error } = await supabase.rpc('delete_my_account')
     if (error) {
       logIfError('delete_my_account')({ error })
@@ -500,7 +522,6 @@ export function useAppState() {
       if (!s.authFirst.trim() || !s.authLast.trim()) return update({ authError: 'Indique ton prénom et ton nom.' })
       if (s.authPseudo.trim().length < 3) return update({ authError: 'Le pseudo doit faire 3 caractères minimum.' })
       if (!s.authDob) return update({ authError: 'Indique ta date de naissance.' })
-      if (!s.authSex) return update({ authError: 'Sélectionne une option pour le sexe.' })
     }
     update({ authBusy: true, authError: null })
     ;(async () => {
@@ -517,7 +538,7 @@ export function useAppState() {
             .from('profiles')
             .upsert({
               id: data.user.id, email: s.authEmail, first_name: s.authFirst, last_name: s.authLast, pseudo: s.authPseudo,
-              date_naissance: s.authDob, sexe: s.authSex,
+              date_naissance: s.authDob, sexe: s.authSex || null,
             })
         }
         update({ authBusy: false, authPass: '' })

@@ -45,6 +45,19 @@ le `.p8`, durée max 6 mois) n'est nécessaire que pour le flux web ; la connexi
    ouvrir l'app, accepter la demande de notifications, puis tester avec une ligne dans `notifications_planning`.
 Les builds TestFlight/App Store utilisent l'APNs de **production** ; la fonction essaie le sandbox en repli (builds Xcode de dev).
 
+## 4 ter. Révocation du jeton Apple à la suppression de compte
+Apple exige de révoquer le jeton Sign in with Apple quand un utilisateur supprime son compte (5.1.1(v)).
+1. **Apple Developer → Keys → +** : cocher **Sign in with Apple** (Configure → Primary App ID = l'App ID de l'app), télécharger le `.p8`
+   (peut être la même clé que celle du flux web si elle a déjà cette capacité). Noter Key ID et Team ID.
+2. Déployer la fonction et poser les secrets :
+   ```
+   supabase functions deploy revoke-apple
+   supabase secrets set APPLE_TEAM_ID=YYYYYYYYYY APPLE_KEY_ID=ZZZZZZZZZZ \
+     APPLE_CLIENT_ID=com.novaparticipations.petitvote APPLE_P8="$(cat AuthKey_ZZZZZZZZZZ.p8)"
+   ```
+3. Dans l'app iOS, « Supprimer mon compte » redemande une confirmation Apple, envoie le code à `revoke-apple`, puis appelle `delete_my_account`.
+   Un échec de révocation (fonction non déployée…) n'empêche pas l'effacement des données. Le flux web Apple n'est pas concerné.
+
 ## 5. Fiche App Store (voir `fiches-stores.md`, `captures-ecran.md`)
 - Sous-titre, texte promotionnel, description, mots-clés, catégorie : `fiches-stores.md`.
 - Captures iPhone 6,9" (obligatoires), icône 1024 (déjà dans le projet via `resources/`).

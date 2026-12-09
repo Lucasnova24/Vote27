@@ -10,7 +10,7 @@ function logIfError(label: string) {
   }
 }
 
-// Signalement d'un contenu (CGU art. 9 / Apple 1.2) : table content_reports, via la RPC report_content.
+// Signalement d'un contenu (CGU art. 8 / Apple 1.2) : table content_reports, via la RPC report_content.
 function ReportButton({ kind, leagueId, label }: { kind: 'league' | 'pseudo'; leagueId: string; label: string }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
   const send = () => {
