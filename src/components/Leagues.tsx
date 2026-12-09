@@ -10,6 +10,25 @@ function logIfError(label: string) {
   }
 }
 
+// Signalement d'un contenu (CGU art. 9 / Apple 1.2) : table content_reports, via la RPC report_content.
+function ReportButton({ kind, leagueId, label }: { kind: 'league' | 'pseudo'; leagueId: string; label: string }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
+  const send = () => {
+    if (!window.confirm('Signaler « ' + label + ' » comme contenu inapproprié ?')) return
+    setState('busy')
+    supabase.rpc('report_content', { p_kind: kind, p_league_id: leagueId, p_label: label }).then(({ error }) => {
+      if (error) console.error('[supabase] report_content:', error.message)
+      setState(error ? 'error' : 'done')
+    })
+  }
+  if (state === 'done') return <span style={{ fontSize: 12, color: '#14532D' }}>Signalé, merci</span>
+  return (
+    <button type="button" disabled={state === 'busy'} onClick={send} aria-label={'Signaler ' + label} style={{ minHeight: 32, padding: '0 8px', fontSize: 12, fontWeight: 600, color: state === 'error' ? '#B0301A' : '#5C617B', textDecoration: 'underline' }}>
+      {state === 'error' ? 'Échec, réessayer' : 'Signaler'}
+    </button>
+  )
+}
+
 export default function Leagues() {
   const [leagues, setLeagues] = useState<LeagueRow[] | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -149,11 +168,16 @@ export default function Leagues() {
                       <div key={i} className="row sep" style={{ gap: 12, padding: '8px 0' }}>
                         <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>{m.pseudo}</span>
                         <span className="num" style={{ fontSize: 13, color: '#5C617B' }}>{m.points.toLocaleString('fr-FR') + ' pts'}</span>
+                        <ReportButton kind="pseudo" leagueId={l.id} label={m.pseudo} />
                       </div>
                     ))}
                     {members[l.id] === undefined && <div style={{ fontSize: 13, color: '#5C617B', padding: '6px 0' }}>Chargement…</div>}
                   </div>
-                  <button type="button" onClick={handleLeave(l.id)} style={{ marginTop: 8, minHeight: 36, fontSize: 13, fontWeight: 700, color: '#B0301A' }}>Quitter la ligue</button>
+                  <div className="row" style={{ gap: 12, marginTop: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 12.5, color: '#5C617B' }}>Nom de la ligue inapproprié ?</span>
+                    <ReportButton kind="league" leagueId={l.id} label={l.name} />
+                  </div>
+                  <button type="button" onClick={handleLeave(l.id)} style={{ marginTop: 4, minHeight: 36, fontSize: 13, fontWeight: 700, color: '#B0301A' }}>Quitter la ligue</button>
                 </div>
               )}
             </div>

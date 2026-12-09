@@ -61,6 +61,10 @@ URL under **Authentication → URL Configuration → Redirect URLs** (e.g.
 show a "ce fournisseur n'est pas activé" error — the code path is correct and ready, it
 just needs credentials this repo has no way to obtain on your behalf.
 
+## 4 ter. Signalement de contenus
+
+Exécuter [`supabase/reports.sql`](supabase/reports.sql) (bouton « Signaler » sur les ligues et pseudos ; exigé par Apple 1.2 / DSA).
+
 ## 4 bis. Suppression de compte (obligatoire pour les stores)
 
 Exécuter [`supabase/account_deletion.sql`](supabase/account_deletion.sql) dans le SQL editor

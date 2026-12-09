@@ -154,6 +154,12 @@ export default function Profil({ state: s, actions, isWeb }: Props) {
         <div style={{ fontSize: 12.5, color: '#5C617B', lineHeight: 1.55, padding: '8px 12px 0', maxWidth: 420 }}>
           Mon Petit Vote 2027 est une application civique indépendante et non officielle. Les candidats affichés sont réels (déclarés ou pressentis) ; les votes, quiz et pronostics de l'app n'ont aucune valeur de sondage officiel.
         </div>
+        <div style={{ fontSize: 12.5, color: '#5C617B', lineHeight: 1.8, padding: '4px 12px 0', maxWidth: 420 }}>
+          <a href="/cgu.html" target="_blank" rel="noopener noreferrer">CGU</a>{' · '}
+          <a href="/confidentialite.html" target="_blank" rel="noopener noreferrer">Confidentialité</a>{' · '}
+          <a href="/mentions-legales.html" target="_blank" rel="noopener noreferrer">Mentions légales</a>{' · '}
+          <a href="mailto:contact@vote27.fr">Contact</a>
+        </div>
       </div>
     </>
   )
