@@ -54,12 +54,12 @@ Les builds TestFlight/App Store utilisent l'APNs de **production** ; la fonction
   « autres données » (réponses de vote/quiz/affinités = opinions politiques), historique d'usage. Finalités : fonctionnalités
   de l'app / gestion de compte. **Pas de suivi (tracking)**, pas de publicité.
 - **Classification d'âge** : questionnaire (contenu politique non sensible, pas de violence ni d'achats).
-- **Notes pour la review** + accès démo : texte de `fiches-stores.md` (« Continuer sans compte »).
+- **Notes pour la review** + identifiants du compte de démonstration : texte de `fiches-stores.md`.
 - **Chiffrement** : `ITSAppUsesNonExemptEncryption = false` est déjà dans `Info.plist` (HTTPS standard).
 - Suppression de compte : présente dans l'app (Profil) — Apple 5.1.1(v).
 
 ## 6. Soumission
-TestFlight (test interne : toi-même, sans review) → vérifier connexion Apple/Google/invité, suppression de compte,
+TestFlight (test interne : toi-même, sans review) → vérifier connexion e-mail/Apple/Google, suppression de compte,
 haptique, safe-areas → dans App Store Connect, choisir le build, **Ajouter pour vérification**.
 
 ## Risques de review à anticiper

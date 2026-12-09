@@ -29,7 +29,7 @@ NEUTRALITÉ ET TRANSPARENCE
 • Les candidats affichés sont réels (déclarés ou pressentis).
 
 TES DONNÉES
-• Connexion par e-mail, Google, Apple, ou accès invité sans compte.
+• Connexion par e-mail, Google ou Apple.
 • Pas de publicité, pas de suivi publicitaire.
 • Tu peux supprimer ton compte et toutes tes données à tout moment depuis Profil > Supprimer mon compte.
 
@@ -61,11 +61,12 @@ présidentielle,2027,élection,vote,candidats,quiz,débat,politique,civique,prog
 À coller dans « Notes pour la review » (Apple) et « Instructions d'accès » (Google) :
 
 ```
-Aucun compte n'est nécessaire pour tester l'application.
-Sur l'écran de connexion, appuyer sur « Continuer sans compte » : une session invitée est créée
-et donne accès à toutes les fonctionnalités (vote du jour, quiz, affinités, débats, agenda).
+Un compte est nécessaire. Compte de démonstration (e-mail / mot de passe) :
+  Identifiant : [À RENSEIGNER — compte créé dans Supabase]
+  Mot de passe : [À RENSEIGNER]
+Il donne accès à toutes les fonctionnalités (vote du jour, quiz, affinités, débats, agenda).
 
-Connexion possible aussi par e-mail / mot de passe, Google ou Sign in with Apple.
+Connexion aussi possible par Google ou Sign in with Apple.
 Suppression de compte : onglet Profil > « Supprimer mon compte » (confirmation puis suppression
 définitive immédiate des données).
 
@@ -74,8 +75,8 @@ n'a aucune valeur de sondage officiel. Aucune publicité, aucun achat intégré.
 Fonctions natives : retours haptiques, partage natif, connexion Apple native, zones sûres.
 ```
 
-> Si un compte e-mail de démonstration est préférable, crée-le dans Supabase et ajoute ses identifiants
-> ici (ne les commite pas dans un dépôt public).
+> Le bouton « Continuer sans compte » a été retiré de l'app : crée un compte de démonstration dans Supabase
+> et saisis ses identifiants directement dans App Store Connect (ne les commite pas).
 
 ## Points de vigilance de review
 

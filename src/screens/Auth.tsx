@@ -123,7 +123,7 @@ export default function Auth({ state: s, actions, isWeb }: Props) {
             </div>
           </div>
           <div style={{ fontSize: 12, color: '#5C617B', lineHeight: 1.55, textAlign: 'center' }}>
-            En continuant, tu acceptes les conditions d'utilisation et la politique de confidentialité. Tes données sont stockées de façon sécurisée via Supabase.
+            En continuant, tu acceptes les <a href="/cgu.html" target="_blank" rel="noopener noreferrer">conditions d'utilisation</a> et la <a href="/confidentialite.html" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>. Tes données sont stockées de façon sécurisée via Supabase.
           </div>
         </div>
       </div>
