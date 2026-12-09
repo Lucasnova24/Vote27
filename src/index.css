@@ -7,7 +7,7 @@ body {
   /* Zones sûres (encoche, barre d'état, coins arrondis) en appli native / PWA */
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   background: #F6F4EE;
-  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-family: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   color: #14162B;
 }
@@ -41,7 +41,7 @@ a:hover { color: #1F2A8A; }
 ::-webkit-scrollbar { width: 0; height: 0; }
 
 .dsp {
-  font-family: 'Bricolage Grotesque', 'Hanken Grotesk', system-ui, sans-serif;
+  font-family: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
   letter-spacing: -.03em;
 }
 .num { font-variant-numeric: tabular-nums; }
