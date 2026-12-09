@@ -144,7 +144,7 @@ export default function App() {
   latest.current = { key: navKey, node: screen }
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100dvh - env(safe-area-inset-top, 0px))', background: '#F6F4EE', color: '#14162B', fontFamily: "'Hanken Grotesk',system-ui,sans-serif", overflow: 'hidden' }}>
+    <div style={{ display: 'flex', height: 'calc(100dvh - env(safe-area-inset-top, 0px))', background: '#F6F4EE', color: '#14162B', fontFamily: "'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif", overflow: 'hidden' }}>
       {isWeb && (
         <Sidebar
           activeTab={s.tab} hasRoute={!!s.route} go={actions.go}

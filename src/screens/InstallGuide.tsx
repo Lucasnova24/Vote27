@@ -65,7 +65,7 @@ export default function InstallGuide({ isWeb, onDone }: Props) {
 
   const steps = STEPS[platform]
   return (
-    <div style={{ minHeight: '100dvh', background: '#F6F4EE', color: '#14162B', fontFamily: "'Hanken Grotesk',system-ui,sans-serif", overflowY: 'auto', display: 'flex' }}>
+    <div style={{ minHeight: '100dvh', background: '#F6F4EE', color: '#14162B', fontFamily: "'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif", overflowY: 'auto', display: 'flex' }}>
       <div className="rise" style={{ margin: 'auto', width: '100%', maxWidth: 520, padding: isWeb ? '48px 20px' : '28px 20px', display: 'flex', flexDirection: 'column', gap: 18 }}>
         <Brand size={44} />
         <div className="stk" style={{ gap: 8 }}>

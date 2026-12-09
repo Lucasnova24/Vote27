@@ -25,7 +25,7 @@ export default function Auth({ state: s, actions, isWeb }: Props) {
     : 'Connecte-toi pour retrouver ta progression et tes votes enregistrés.'
 
   return (
-    <div style={{ position: 'relative', display: 'flex', minHeight: 'calc(100dvh - env(safe-area-inset-top, 0px))', background: '#F6F4EE', color: '#14162B', fontFamily: "'Hanken Grotesk',system-ui,sans-serif", overflow: 'hidden' }}>
+    <div style={{ position: 'relative', display: 'flex', minHeight: 'calc(100dvh - env(safe-area-inset-top, 0px))', background: '#F6F4EE', color: '#14162B', fontFamily: "'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif", overflow: 'hidden' }}>
       {isWeb && <AuthShowcase />}
 
       <div style={{ flex: 1, minWidth: 0, overflowY: 'auto', display: 'flex' }}>
