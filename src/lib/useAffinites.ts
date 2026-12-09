@@ -46,10 +46,10 @@ export function useAffiniteScores(enabled: boolean) {
       return
     }
     let active = true
-    supabase.rpc('get_affinite_scores').then(({ data, error }) => {
+    supabase.rpc('get_affinite_resultats').then(({ data, error }) => {
       if (!active) return
       if (error) {
-        console.error('[supabase] get_affinite_scores:', error.message)
+        console.error('[supabase] get_affinite_resultats:', error.message)
         setScores([])
         return
       }

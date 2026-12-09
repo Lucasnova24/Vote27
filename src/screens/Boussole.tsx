@@ -119,7 +119,7 @@ export default function Boussole({ state: s, actions, isWeb }: Props) {
 
             {scores === null && <div style={{ fontSize: 13.5, color: '#5C617B' }}>Calcul en cours…</div>}
 
-            {scores !== null && scores.length === 0 && (
+            {scores !== null && scores.every((r) => r.info_insuffisante) && (
               <div style={{ background: '#EFEBE2', borderRadius: 20, padding: 16, fontSize: 14, lineHeight: 1.55, color: '#454A66' }}>
                 Aucun candidat n'a pour l'instant assez de positions sourcées sur tes réponses pour être comparé. Les
                 positions des candidats sont ajoutées au fur et à mesure de leur vérification — reviens plus tard
@@ -127,9 +127,9 @@ export default function Boussole({ state: s, actions, isWeb }: Props) {
               </div>
             )}
 
-            {scores !== null && scores.length > 0 && (
+            {scores !== null && scores.some((r) => !r.info_insuffisante) && (
               <div className="card pop stk" style={{ gap: 14 }}>
-                {scores.map((row) => {
+                {scores.filter((r) => !r.info_insuffisante).map((row) => {
                   const cs = candidateStyle(row.candidate_name)
                   const pct = Math.max(0, Math.min(100, row.score ?? 0))
                   return (
@@ -151,8 +151,32 @@ export default function Boussole({ state: s, actions, isWeb }: Props) {
             )}
           </div>
 
+          {scores !== null && scores.some((r) => r.info_insuffisante) && (
+            <div className="stk" style={{ gap: 10 }}>
+              <h2 className="dsp" style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>Pas assez d'informations disponibles</h2>
+              <div style={{ fontSize: 13.5, color: '#5C617B', lineHeight: 1.5 }}>
+                Moins de la moitié de leurs positions est documentée : aucun pourcentage d'affinité n'est calculé.
+              </div>
+              <div className="card stk" style={{ gap: 12 }}>
+                {scores.filter((r) => r.info_insuffisante).map((row) => {
+                  const cs = candidateStyle(row.candidate_name)
+                  return (
+                    <div key={row.candidate_id} className="row" style={{ gap: 10, alignItems: 'center' }}>
+                      <span style={{ width: 34, height: 34, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, color: '#fff', background: cs.color, opacity: 0.6 }}>{cs.initials}</span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 14.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.candidate_name}</div>
+                        <div style={{ fontSize: 12.5, color: '#5C617B' }}>{row.party}</div>
+                      </div>
+                      <span style={{ fontSize: 12, color: '#5C617B', textAlign: 'right' }}>{'positions connues : ' + Math.round(row.couverture) + ' %'}</span>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
           <div style={{ background: '#E8E0FF', borderRadius: 20, padding: '14px 16px', fontSize: 14.5, lineHeight: 1.55, color: '#3F238F' }}>
-            Ce classement ne repose que sur les affirmations où la position du candidat est sourcée : plus tu réponds
+            Ce classement ne repose que sur les affirmations où la position du candidat est connue (sourcée, ou déduite de son programme avec un poids moindre) : plus tu réponds
             à d'affirmations (version complète) et plus les candidats ont de positions sourcées, plus il devient
             précis. Refais le test quand tu veux : tes réponses restent privées.
           </div>
