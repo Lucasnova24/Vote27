@@ -61,7 +61,7 @@ Apple exige de révoquer le jeton Sign in with Apple quand un utilisateur suppri
 ## 5. Fiche App Store (voir `fiches-stores.md`, `captures-ecran.md`)
 - Sous-titre, texte promotionnel, description, mots-clés, catégorie : `fiches-stores.md`.
 - Captures iPhone 6,9" (obligatoires), icône 1024 (déjà dans le projet via `resources/`).
-- **URL de confidentialité** : `https://[DOMAINE]/confidentialite.html` · **URL d'assistance** : `https://[DOMAINE]`.
+- **URL de confidentialité** : `https://monpetitvote.fr/confidentialite.html` · **URL d'assistance** : `https://monpetitvote.fr`.
 - **Confidentialité de l'app (App Privacy)** : données collectées *liées à l'utilisateur* — e-mail, nom, identifiant
   utilisateur, date de naissance, sexe, localisation approximative (ville/région/CP), numéro de téléphone (facultatif),
   « autres données » (réponses de vote/quiz/affinités = opinions politiques), historique d'usage. Finalités : fonctionnalités
