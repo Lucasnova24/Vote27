@@ -1,5 +1,5 @@
 -- ═════════════════════════════════════════════════════════════
--- Mon Petit Vote — signalement de contenus (CGU art. 9, DSA, Apple 1.2)
+-- Mon Petit Vote — signalement de contenus (CGU art. 8, DSA, Apple 1.2)
 -- Un utilisateur connecté peut signaler un nom de ligue ou un pseudo.
 -- Les signalements ne sont lisibles que via le tableau de bord Supabase / service_role.
 -- Idempotent, à lancer après schema.sql.
