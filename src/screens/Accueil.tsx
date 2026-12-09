@@ -15,10 +15,9 @@ interface Props {
   state: AppState
   actions: AppActions
   isWeb: boolean
-  onShowInstall: () => void
 }
 
-export default function Accueil({ state: s, actions, isWeb, onShowInstall }: Props) {
+export default function Accueil({ state: s, actions, isWeb }: Props) {
   const voteDone = s.voteChoice !== null
   const gap = gapPage(isWeb)
   const agendaEvents = useAgenda()
@@ -154,7 +153,7 @@ export default function Accueil({ state: s, actions, isWeb, onShowInstall }: Pro
         <div className="eyebrow">{todayLabelFr() + ' · ' + firstRoundCountdownLabel()}</div>
         <h1 className="dsp" style={{ margin: 0, fontWeight: 700, lineHeight: 1, fontSize: h1Size(isWeb) }}>Accueil</h1>
       </div>
-      <HomeBanner onShowInstall={onShowInstall} />
+      <HomeBanner />
       <Grid2 isWeb={isWeb} gap={gap} colA={colA} colB={colB} />
     </div>
   )

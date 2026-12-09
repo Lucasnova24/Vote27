@@ -116,7 +116,7 @@ npm run assets        # régénère icônes/splash depuis resources/
 - **Identifiant d'application** : défini **uniquement** dans `app.config.json` (`com.novaparticipations.petitvote`, **confirmé, définitif sur les stores**).
   Après modification : `npm run app:set-id` (met à jour Gradle, manifest, Info.plist, projet Xcode, package Java).
   Le schéma d'URL d'authentification en est dérivé.
-- **Service worker (notifications push web)** : `public/sw.js` n'est enregistré que sur le web ; en natif (`Capacitor.isNativePlatform()`), `registerServiceWorker()` ne fait rien, la carte de notifications est masquée et les tuto d'installation PWA ne s'affichent pas.
+- **Service worker (notifications push web)** : `public/sw.js` n'est enregistré que sur le web ; en natif (`Capacitor.isNativePlatform()`), `registerServiceWorker()` ne fait rien, la carte de notifications est masquée.
 - **iOS** : build sans Mac via Codemagic, voir [`store/IOS.md`](store/IOS.md) et `codemagic.yaml`.
 - **Android** : voir [`store/ANDROID.md`](store/ANDROID.md) (keystore, AAB, workflow GitHub Actions, Play Console).
 - **Fiches stores, captures, politique de confidentialité** : voir [`store/`](store/README.md).
@@ -193,4 +193,4 @@ ligne dont l'heure est dépassée de plus de 6 h n'est jamais envoyée.
 ### Côté utilisateur
 
 Profil → carte **Notifications** → *Activer*. Sur iPhone/iPad, les notifications ne
-fonctionnent que si l'app a d'abord été ajoutée à l'écran d'accueil (la carte l'explique).
+fonctionnent que si l'app a d'abord été ajoutée à l'écran d'accueil.

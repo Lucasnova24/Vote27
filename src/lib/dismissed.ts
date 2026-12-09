@@ -1,5 +1,5 @@
 // Invitations fermées par l'utilisateur (croix) : elles ne reviennent plus sur cet appareil.
-export type PromptKind = 'install' | 'push'
+export type PromptKind = 'push'
 
 const key = (k: PromptKind) => 'mpv_banner_closed_' + k
 

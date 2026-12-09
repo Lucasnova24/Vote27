@@ -13,7 +13,6 @@ import { Browser } from '@capacitor/browser'
 import { SignInWithApple } from '@capacitor-community/apple-sign-in'
 import { OAUTH_REDIRECT_URL, hapticError, hapticSuccess, hapticTap, isNative, nativePlatform, sha256Hex } from './lib/native'
 import appConfig from '../app.config.json'
-import { markInstallPending } from './lib/install'
 
 const initialState: AppState = {
   loading: true, authBusy: false, opinionsConsent: false, consentOpen: false, isAdmin: false,
@@ -438,7 +437,6 @@ export function useAppState() {
   }
 
   const authGoogle = () => {
-    if (stateRef.current.authView === 'signup') markInstallPending()
     oauthBrowser('google')
   }
 
@@ -532,7 +530,6 @@ export function useAppState() {
           options: { data: { first_name: s.authFirst, last_name: s.authLast, pseudo: s.authPseudo } },
         })
         if (error) return update({ authBusy: false, authError: mapAuthError(error.message) })
-        markInstallPending()
         if (data.user) {
           await supabase
             .from('profiles')
