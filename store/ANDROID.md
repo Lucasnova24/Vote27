@@ -65,13 +65,13 @@ Dans Supabase > Authentication > URL Configuration > Redirect URLs, ajouter `com
 1. **Créer l'application** : nom, langue FR, « Application », gratuite.
 2. **Play App Signing** : accepter ; envoyer le premier AAB signé avec la clé d'envoi.
 3. **Fiche Play Store** : textes (`store/fiches-stores.md`), icône 512, image 1024 × 500, captures (`store/captures-ecran.md`).
-4. **Politique de confidentialité** : URL `https://[DOMAINE]/confidentialite.html` (champs entre crochets remplacés).
+4. **Politique de confidentialité** : URL `https://monpetitvote.fr/confidentialite.html` (champs entre crochets remplacés).
 5. **Accès à l'appli** : choisir « Instructions spéciales » → identifiants du compte de démonstration (texte dans `fiches-stores.md`).
 6. **Annonces** : aucune publicité.
 7. **Classification du contenu** : questionnaire IARC (contenu politique non sensible, pas de violence, pas d'achats).
 8. **Public cible** : à définir selon le questionnaire ; pas d'enfants.
 9. **Sécurité des données (Data safety)** : collecte = e-mail, nom, identifiants utilisateur (pseudo/ID), date de naissance, sexe, adresse approximative (ville/région/pays/CP), téléphone (facultatif), « autres contenus » (réponses de vote/quiz/affinités — **opinions politiques**), activité dans l'appli ; chiffrement en transit : oui ; suppression possible : oui (dans l'appli + URL web) ; partage avec des tiers : non (Supabase = sous-traitant) ; pas de données de localisation précise ni de publicité.
-10. **Suppression de compte** : renseigner l'URL `https://[DOMAINE]/suppression-compte.html` (rubrique « Sécurité des données »).
+10. **Suppression de compte** : renseigner l'URL `https://monpetitvote.fr/suppression-compte.html` (rubrique « Sécurité des données »).
 11. **Déclarations « Applications gouvernementales » / contenu politique** : l'app est **indépendante et non officielle** — ne pas la déclarer comme appli gouvernementale ; vérifier les règles Play sur le contenu politique/électoral (neutre, aucune désinformation, aucune consigne de vote) et les exigences de vérification de l'organisation.
 12. **Autres déclarations** : ID de publicité = non ; permissions : seule `INTERNET` ; services de santé / finance : non.
 13. **Test interne** : créer une piste de test interne (jusqu'à 100 testeurs), envoyer l'AAB, tester l'install, la connexion (e-mail, Google, invité), la suppression de compte, le retour OAuth.

@@ -54,7 +54,7 @@ présidentielle,2027,élection,vote,candidats,quiz,débat,politique,civique,prog
 
 **Catégorie** : Actualités (principale) ; Éducation (secondaire) — Google Play : Actualités et magazines.
 **Classification** : à renseigner via le questionnaire. Pas de contenu sensible hors thème politique ; prévoir 12+ / 17+ selon les réponses (contenu « politique » non sensible en soi).
-**URL de support / marketing** : `https://[DOMAINE]` · **URL de confidentialité** : `https://[DOMAINE]/confidentialite.html`
+**URL de support / marketing** : `https://monpetitvote.fr` · **URL de confidentialité** : `https://monpetitvote.fr/confidentialite.html`
 
 ## Notes pour les relecteurs (App Review / Play Console « Accès à l'appli »)
 

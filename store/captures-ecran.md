@@ -10,7 +10,7 @@ Agenda/Débat, Profil.
 |---|---|---|
 | iPhone 6,9" (16/17 Pro Max) | 1320 × 2868 (ou 1290 × 2796) | ☐ requis |
 | iPhone 6,5" (11 Pro Max / XS Max) | 1284 × 2778 (ou 1242 × 2688) | ☐ requis si 6,9" non fourni |
-| iPad 13" (si iPad supporté) | 2064 × 2752 | ☐ à décider |
+| iPad | — | non applicable : l'app est iPhone uniquement (`TARGETED_DEVICE_FAMILY = 1`) |
 
 3 à 10 captures par taille, PNG/JPEG sans transparence. Icône **1024 × 1024** (sans transparence, sans
 coins arrondis) : `resources/icon-only.png`.
