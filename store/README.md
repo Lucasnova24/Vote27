@@ -20,8 +20,8 @@ URL à saisir dans App Store Connect / Play Console : `/confidentialite.html` (p
 
 ⚠️ Champs encore surlignés en jaune (`<mark>`) à compléter, puis retirer le surlignage :
 `grep -n "<mark>" public/*.html`
-- SIREN, n° de TVA, téléphone (mentions légales) ;
-- région d'hébergement Supabase (et vérifier que Vercel est bien l'hébergeur du site) ;
+- (téléphone volontairement non publié ; SIREN et siège repris du Kbis ; n° de TVA retiré car absent du Kbis : à ajouter s'il est attribué) ;
+- vérifier que Vercel est bien l'hébergeur du site ;
 
 Signalement de contenus : exécuter `supabase/reports.sql` (table `content_reports` + RPC `report_content`).
 Les signalements se consultent dans le tableau de bord Supabase (Table editor → `content_reports`).
