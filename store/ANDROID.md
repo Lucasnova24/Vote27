@@ -69,7 +69,7 @@ Dans Supabase > Authentication > URL Configuration > Redirect URLs, ajouter `com
 5. **Accès à l'appli** : choisir « Instructions spéciales » → identifiants du compte de démonstration (texte dans `fiches-stores.md`).
 6. **Annonces** : aucune publicité.
 7. **Classification du contenu** : questionnaire IARC (contenu politique non sensible, pas de violence, pas d'achats).
-8. **Public cible** : adultes / ≥ 15–16 ans ; pas d'enfants.
+8. **Public cible** : à définir selon le questionnaire ; pas d'enfants.
 9. **Sécurité des données (Data safety)** : collecte = e-mail, nom, identifiants utilisateur (pseudo/ID), date de naissance, sexe, adresse approximative (ville/région/pays/CP), téléphone (facultatif), « autres contenus » (réponses de vote/quiz/affinités — **opinions politiques**), activité dans l'appli ; chiffrement en transit : oui ; suppression possible : oui (dans l'appli + URL web) ; partage avec des tiers : non (Supabase = sous-traitant) ; pas de données de localisation précise ni de publicité.
 10. **Suppression de compte** : renseigner l'URL `https://[DOMAINE]/suppression-compte.html` (rubrique « Sécurité des données »).
 11. **Déclarations « Applications gouvernementales » / contenu politique** : l'app est **indépendante et non officielle** — ne pas la déclarer comme appli gouvernementale ; vérifier les règles Play sur le contenu politique/électoral (neutre, aucune désinformation, aucune consigne de vote) et les exigences de vérification de l'organisation.
