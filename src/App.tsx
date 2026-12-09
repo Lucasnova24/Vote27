@@ -7,8 +7,6 @@ import { firstRoundCountdownLabel, todayLabelFr } from './lib/countdown'
 import { getDisplayName, getInitials } from './lib/displayName'
 import { levelFromPoints, levelProgress } from './lib/leveling'
 import Auth from './screens/Auth'
-import InstallGuide from './screens/InstallGuide'
-import { installPending, clearInstallPending } from './lib/install'
 import Accueil from './screens/Accueil'
 import Isoloir from './screens/Isoloir'
 import Agenda from './screens/Agenda'
@@ -34,7 +32,6 @@ import ConsentDialog from './components/ConsentDialog'
 
 export default function App() {
   const { state: s, actions } = useAppState()
-  const [showInstall, setShowInstall] = useState(installPending)
   const isWeb = useIsWeb()
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -198,8 +195,6 @@ export default function App() {
     return <Auth state={s} actions={actions} isWeb={isWeb} />
   }
 
-  if (showInstall) return <InstallGuide isWeb={isWeb} onDone={() => { clearInstallPending(); setShowInstall(false) }} />
-
   let screen
   if (s.route === 'vote') screen = <VoteScreen state={s} actions={actions} isWeb={isWeb} />
   else if (s.route === 'quiz') screen = <QuizRun state={s} actions={actions} isWeb={isWeb} />
@@ -212,7 +207,7 @@ export default function App() {
   else if (s.route === 'programmes') screen = <Programmes state={s} actions={actions} isWeb={isWeb} />
   else if (s.route === 'admin' && s.isAdmin) screen = <Admin actions={actions} isWeb={isWeb} />
   else if (s.route === 'completeprofile') screen = <CompleteProfile state={s} actions={actions} isWeb={isWeb} />
-  else if (s.tab === 'accueil') screen = <Accueil state={s} actions={actions} isWeb={isWeb} onShowInstall={() => setShowInstall(true)} />
+  else if (s.tab === 'accueil') screen = <Accueil state={s} actions={actions} isWeb={isWeb} />
   else if (s.tab === 'isoloir') screen = <Isoloir state={s} actions={actions} isWeb={isWeb} />
   else if (s.tab === 'agenda') screen = <Agenda state={s} actions={actions} isWeb={isWeb} />
   else if (s.tab === 'quiz') screen = <QuizTab state={s} actions={actions} isWeb={isWeb} />

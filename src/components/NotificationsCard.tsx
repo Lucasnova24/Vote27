@@ -45,12 +45,6 @@ export default function NotificationsCard() {
         </span>
       </div>
 
-      {status === 'needs-install' && (
-        <div style={{ fontSize: 13.5, lineHeight: 1.55, color: '#454A66' }}>
-          Sur iPhone, ajoute d'abord l'appli à ton écran d'accueil : touche <b>Partager</b> (le carré avec la flèche), puis <b>« Sur l'écran d'accueil »</b>. Ouvre-la ensuite depuis son icône pour activer les notifications.
-        </div>
-      )}
-
       {status === 'denied' && (
         <div style={{ fontSize: 13.5, lineHeight: 1.55, color: '#454A66' }}>
           Les notifications sont bloquées pour cette appli. Autorise-les dans les réglages de ton téléphone ou de ton navigateur, puis reviens ici.
