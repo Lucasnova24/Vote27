@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { useAppState } from './useAppState'
 import { useIsWeb } from './useIsWeb'
 import { ACCENT, SHOW_POINTS } from './data'
@@ -53,10 +54,36 @@ export default function App() {
   const [leaving, setLeaving] = useState<{ key: string; node: ReactNode } | null>(null)
   const [backIn, setBackIn] = useState(false)
   const leaveTimer = useRef<number | undefined>(undefined)
+  // Pile des écrans précédents (miroir de l'historique) : sert de fond visible
+  // pendant le glissement de retour, façon iOS.
+  const stackRef = useRef<{ key: string; node: ReactNode }[]>([])
+  const noAnim = useRef(false)
+  const busy = useRef(false)
+  const topRef = useRef<HTMLDivElement>(null)
+  const underRef = useRef<HTMLDivElement>(null)
+  const dimRef = useRef<HTMLDivElement>(null)
+  const [underlay, setUnderlay] = useState<ReactNode | null>(null)
+  const resetDrag = () => {
+    busy.current = false
+    noAnim.current = false
+    const top = topRef.current
+    if (top) {
+      top.style.transform = ''; top.style.transition = ''; top.style.borderRadius = ''
+      top.style.boxShadow = ''; top.style.overflow = ''; top.style.willChange = ''
+    }
+    setUnderlay(null)
+  }
   useLayoutEffect(() => {
     const prev = committed.current
     committed.current = latest.current
-    if (goingBack.current && prev && prev.key !== navKey) {
+    const instant = noAnim.current
+    if (goingBack.current) stackRef.current.pop()
+    else if (prev && prev.key !== navKey) {
+      stackRef.current.push(prev)
+      if (stackRef.current.length > 12) stackRef.current.shift()
+    }
+    if (instant) resetDrag()
+    if (goingBack.current && !instant && prev && prev.key !== navKey) {
       setLeaving(prev)
       setBackIn(true)
       window.clearTimeout(leaveTimer.current)
@@ -87,25 +114,75 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   })
 
-  // Swipe-back geste : glisser depuis le bord gauche revient à l'écran précédent
-  // (WKWebView sur iOS n'active pas ce geste de lui-même).
+  // Swipe-back interactif : depuis le bord gauche, l'écran suit le doigt et
+  // l'écran précédent apparaît dessous (comme Messenger / Instagram sur iOS).
   useEffect(() => {
-    let sx = 0, sy = 0, tracking = false
+    let sx = 0, sy = 0, lastX = 0, lastT = 0, vx = 0
+    let mode: 'idle' | 'pending' | 'drag' = 'idle'
+    const apply = (dx: number) => {
+      const w = window.innerWidth
+      const p = Math.min(1, Math.max(0, dx / w))
+      if (topRef.current) topRef.current.style.transform = `translate3d(${dx}px,0,0)`
+      if (underRef.current) underRef.current.style.transform = `translate3d(${(p - 1) * 28}%,0,0)`
+      if (dimRef.current) dimRef.current.style.opacity = String(0.14 * (1 - p))
+    }
     const onStart = (e: TouchEvent) => {
       const t = e.touches[0]
-      tracking = e.touches.length === 1 && t.clientX < 32
-      sx = t.clientX; sy = t.clientY
+      const top = stackRef.current[stackRef.current.length - 1]
+      mode = e.touches.length === 1 && t.clientX < 36 && !!top && !busy.current ? 'pending' : 'idle'
+      sx = lastX = t.clientX; sy = t.clientY; lastT = e.timeStamp; vx = 0
     }
-    const onEnd = (e: TouchEvent) => {
-      if (!tracking) return
-      tracking = false
-      const t = e.changedTouches[0]
-      const dx = t.clientX - sx, dy = Math.abs(t.clientY - sy)
-      if (dx > 70 && dy < dx * 0.6 && history.state && 'tab' in history.state && lastNav.current !== null) history.back()
+    const onMove = (e: TouchEvent) => {
+      if (mode === 'idle') return
+      const t = e.touches[0]
+      const dx = t.clientX - sx, dy = t.clientY - sy
+      if (mode === 'pending') {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+        if (dx > 0 && dx > Math.abs(dy) * 1.2) {
+          const under = stackRef.current[stackRef.current.length - 1]
+          flushSync(() => setUnderlay(under.node))
+          const top = topRef.current
+          if (top) {
+            top.style.transition = 'none'; top.style.willChange = 'transform'; top.style.overflow = 'hidden'
+            top.style.borderRadius = '28px'; top.style.boxShadow = '-10px 0 30px rgba(20,22,43,.22)'
+          }
+          mode = 'drag'
+        } else { mode = 'idle'; return }
+      }
+      if (e.cancelable) e.preventDefault()
+      const dt = e.timeStamp - lastT
+      if (dt > 0) vx = (t.clientX - lastX) / dt
+      lastX = t.clientX; lastT = e.timeStamp
+      apply(Math.max(0, dx))
+    }
+    const onEnd = () => {
+      if (mode !== 'drag') { mode = 'idle'; return }
+      mode = 'idle'
+      const w = window.innerWidth
+      const dx = Math.max(0, lastX - sx)
+      const commit = dx > w * 0.38 || vx > 0.6
+      const ease = 'transform .24s cubic-bezier(.2,.8,.2,1)'
+      busy.current = true
+      if (topRef.current) topRef.current.style.transition = ease
+      if (underRef.current) underRef.current.style.transition = ease
+      if (dimRef.current) dimRef.current.style.transition = 'opacity .24s ease'
+      apply(commit ? w : 0)
+      window.setTimeout(() => {
+        if (commit && history.state && 'tab' in history.state) {
+          noAnim.current = true
+          history.back()
+          window.setTimeout(() => { if (busy.current) resetDrag() }, 800)
+        } else resetDrag()
+      }, 250)
     }
     window.addEventListener('touchstart', onStart, { passive: true })
+    window.addEventListener('touchmove', onMove, { passive: false })
     window.addEventListener('touchend', onEnd, { passive: true })
-    return () => { window.removeEventListener('touchstart', onStart); window.removeEventListener('touchend', onEnd) }
+    window.addEventListener('touchcancel', onEnd, { passive: true })
+    return () => {
+      window.removeEventListener('touchstart', onStart); window.removeEventListener('touchmove', onMove)
+      window.removeEventListener('touchend', onEnd); window.removeEventListener('touchcancel', onEnd)
+    }
   }, [])
 
   if (s.loading) return <LoadingScreen />
@@ -142,6 +219,8 @@ export default function App() {
   else screen = <Profil state={s} actions={actions} isWeb={isWeb} />
 
   latest.current = { key: navKey, node: screen }
+  const instant = noAnim.current
+  const contentStyle: CSSProperties = { width: '100%', margin: '0 auto', padding: isWeb ? '20px 40px 56px' : '10px 16px 28px', maxWidth: isWeb ? 1100 : 'none', position: 'relative' }
 
   return (
     <div style={{ display: 'flex', height: 'calc(100dvh - env(safe-area-inset-top, 0px))', background: '#F6F4EE', color: '#14162B', fontFamily: "'Hanken Grotesk',system-ui,sans-serif", overflow: 'hidden' }}>
@@ -179,11 +258,21 @@ export default function App() {
         </div>
 
         <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'none' }}>
-          <div style={{ width: '100%', margin: '0 auto', padding: isWeb ? '20px 40px 56px' : '10px 16px 28px', maxWidth: isWeb ? 1100 : 'none', position: 'relative' }}>
-            {leaving && (
-              <div key={'leave-' + leaving.key} aria-hidden="true" className="screen-out-back" style={{ position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'none', padding: 'inherit', boxSizing: 'border-box' }}>{leaving.node}</div>
+          <div style={{ position: 'relative', minHeight: '100%' }}>
+            {underlay !== null && (
+              <div ref={underRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', background: '#F6F4EE', transform: 'translate3d(-28%,0,0)' }}>
+                <div style={contentStyle}>{underlay}</div>
+                <div ref={dimRef} style={{ position: 'absolute', inset: 0, background: '#14162B', opacity: 0.14 }} />
+              </div>
             )}
-            <div key={navKey} className={backIn ? 'screen-in-back' : s.route ? 'screen-in-route' : 'screen-in'}>{screen}</div>
+            <div ref={topRef} style={{ position: 'relative', minHeight: '100%', background: '#F6F4EE' }}>
+              <div style={contentStyle}>
+                {leaving && (
+                  <div key={'leave-' + leaving.key} aria-hidden="true" className="screen-out-back" style={{ position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'none', padding: 'inherit', boxSizing: 'border-box' }}>{leaving.node}</div>
+                )}
+                <div key={navKey} className={instant ? '' : backIn ? 'screen-in-back' : s.route ? 'screen-in-route' : 'screen-in'}>{screen}</div>
+              </div>
+            </div>
           </div>
         </div>
 
