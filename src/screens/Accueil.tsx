@@ -120,7 +120,7 @@ export default function Accueil({ state: s, actions, isWeb }: Props) {
   const colB = (
     <>
       {nextEvt && (
-        <button type="button" onClick={nextClick} className="lift" style={{ order: 5, display: 'block', width: '100%', textAlign: 'left', background: nextBg, border: '1px solid ' + nextBc, borderRadius: 22, padding: 18 }}>
+        <button type="button" onClick={nextClick} className="lift" style={{ order: 2, display: 'block', width: '100%', textAlign: 'left', background: nextBg, border: '1px solid ' + nextBc, borderRadius: 22, padding: 18 }}>
           <span className="row" style={{ gap: 8 }}>
             {nextLive && <span className="live" aria-hidden="true" />}
             <span className="eyebrow" style={{ color: nextInk }}>{'Prochain évènement · ' + nextCat!.label}</span>
