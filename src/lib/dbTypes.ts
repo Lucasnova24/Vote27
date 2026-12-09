@@ -121,7 +121,9 @@ export interface AffiniteResponseRow {
   created_at: string
 }
 
-// Matches public.get_affinite_scores()
+// Matches public.get_affinite_resultats(). `couverture` = % of the 100
+// statements where the candidate's position is known; below 49 % (or fewer than
+// 5 common questions) `info_insuffisante` is true and `score` is null.
 export interface AffiniteScoreRow {
   candidate_id: string
   candidate_slug: string
@@ -129,6 +131,8 @@ export interface AffiniteScoreRow {
   party: string
   score: number | null
   nb_questions_communes: number
+  couverture: number
+  info_insuffisante: boolean
 }
 
 // Matches public.get_affinite_scores_par_theme(p_candidate_id)
