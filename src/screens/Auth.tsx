@@ -87,9 +87,9 @@ export default function Auth({ state: s, actions, isWeb }: Props) {
                     <input id="au-dob" className="inp" type="date" max={maxDobIso()} autoComplete="bday" value={s.authDob} onChange={actions.setAuthDob} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <label className="lbl" htmlFor="au-sex">Sexe</label>
+                    <label className="lbl" htmlFor="au-sex">Sexe (facultatif)</label>
                     <select id="au-sex" className="inp" value={s.authSex} onChange={actions.setAuthSex}>
-                      <option value="">Choisir</option>
+                      <option value="">Ne souhaite pas préciser</option>
                       <option value="femme">Femme</option>
                       <option value="homme">Homme</option>
                       <option value="autre">Autres / Ne souhaite pas s'exprimer</option>
