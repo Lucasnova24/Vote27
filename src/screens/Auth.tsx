@@ -122,11 +122,6 @@ export default function Auth({ state: s, actions, isWeb }: Props) {
               </button>
             </div>
           </div>
-          <div className="stk" style={{ alignItems: 'center' }}>
-            <button type="button" onClick={actions.authGuest} style={{ fontWeight: 700, color: '#454A66', minHeight: 44, padding: '0 8px', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
-              Continuer sans compte
-            </button>
-          </div>
           <div style={{ fontSize: 12, color: '#5C617B', lineHeight: 1.55, textAlign: 'center' }}>
             En continuant, tu acceptes les <a href="/cgu.html" target="_blank" rel="noopener noreferrer">conditions d'utilisation</a> et la <a href="/confidentialite.html" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>. Tes données sont stockées de façon sécurisée via Supabase.
           </div>
