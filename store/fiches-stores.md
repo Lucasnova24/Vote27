@@ -29,7 +29,7 @@ NEUTRALITÉ ET TRANSPARENCE
 • Les candidats affichés sont réels (déclarés ou pressentis).
 
 TES DONNÉES
-• Connexion par e-mail, Google, Apple, ou compte obligatoire.
+• Connexion par e-mail, Google ou Apple.
 • Pas de publicité, pas de suivi publicitaire.
 • Tu peux supprimer ton compte et toutes tes données à tout moment depuis Profil > Supprimer mon compte.
 
