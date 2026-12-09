@@ -66,7 +66,7 @@ Dans Supabase > Authentication > URL Configuration > Redirect URLs, ajouter `com
 2. **Play App Signing** : accepter ; envoyer le premier AAB signé avec la clé d'envoi.
 3. **Fiche Play Store** : textes (`store/fiches-stores.md`), icône 512, image 1024 × 500, captures (`store/captures-ecran.md`).
 4. **Politique de confidentialité** : URL `https://[DOMAINE]/confidentialite.html` (champs entre crochets remplacés).
-5. **Accès à l'appli** : choisir « Instructions spéciales » → bouton « Continuer sans compte » (texte dans `fiches-stores.md`).
+5. **Accès à l'appli** : choisir « Instructions spéciales » → identifiants du compte de démonstration (texte dans `fiches-stores.md`).
 6. **Annonces** : aucune publicité.
 7. **Classification du contenu** : questionnaire IARC (contenu politique non sensible, pas de violence, pas d'achats).
 8. **Public cible** : adultes / ≥ 15–16 ans ; pas d'enfants.

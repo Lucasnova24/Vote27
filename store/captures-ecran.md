@@ -1,6 +1,6 @@
 # Checklist des captures et visuels
 
-Prendre les captures sur l'app native (ou un émulateur) en **mode invité**, avec des données plausibles et
+Prendre les captures sur l'app native (ou un émulateur) avec un **compte de démonstration**, avec des données plausibles et
 sans information personnelle. Mêmes écrans suggérés : Accueil, Isoloir (vote du jour), Quiz, Mes affinités,
 Agenda/Débat, Profil.
 

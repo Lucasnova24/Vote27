@@ -29,7 +29,7 @@ NEUTRALITÉ ET TRANSPARENCE
 • Les candidats affichés sont réels (déclarés ou pressentis).
 
 TES DONNÉES
-• Connexion par e-mail, Google, Apple, ou accès invité sans compte.
+• Connexion par e-mail, Google, Apple, ou compte obligatoire.
 • Pas de publicité, pas de suivi publicitaire.
 • Tu peux supprimer ton compte et toutes tes données à tout moment depuis Profil > Supprimer mon compte.
 
@@ -66,7 +66,7 @@ Un compte est nécessaire. Compte de démonstration (e-mail / mot de passe) :
   Mot de passe : [À RENSEIGNER]
 Il donne accès à toutes les fonctionnalités (vote du jour, quiz, affinités, débats, agenda).
 
-Connexion possible aussi par e-mail / mot de passe, Google ou Sign in with Apple.
+Connexion aussi possible par Google ou Sign in with Apple.
 Suppression de compte : onglet Profil > « Supprimer mon compte » (confirmation puis suppression
 définitive immédiate des données).
 
