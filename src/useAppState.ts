@@ -109,8 +109,11 @@ async function loadUserData(user: User): Promise<Partial<AppState>> {
   const [fullFirst, ...fullRest] = fullName.split(/\s+/).filter(Boolean)
   const metaFirst = str(meta.given_name) || str(meta.first_name) || fullFirst || ''
   const metaLast = str(meta.family_name) || str(meta.last_name) || fullRest.join(' ')
+  // Les e-mails masqués d'Apple (…@privaterelay.appleid.com) donnent un pseudo illisible : on les ignore.
+  const isRelayEmail = /@privaterelay\.appleid\.com$/i.test(user.email ?? '')
+  const emailPseudo = user.email && !isRelayEmail ? user.email.split('@')[0] : ''
   const metaPseudo = str(meta.pseudo) || str(meta.preferred_username) || str(meta.user_name)
-    || (user.email ? user.email.split('@')[0] : '') || metaFirst
+    || metaFirst || emailPseudo
   const filled = {
     first_name: profile?.first_name || metaFirst || null,
     last_name: profile?.last_name || metaLast || null,
