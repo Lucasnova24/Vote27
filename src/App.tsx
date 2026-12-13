@@ -72,7 +72,6 @@ export default function App() {
   }
   useLayoutEffect(() => {
     const prev = committed.current
-    committed.current = latest.current
     const instant = noAnim.current
     if (goingBack.current) stackRef.current.pop()
     else if (prev && prev.key !== navKey) {
@@ -91,6 +90,10 @@ export default function App() {
     }
     goingBack.current = false
   }, [navKey])
+  // Mémorise l'écran affiché à chaque rendu (y compris le premier rendu connecté,
+  // qui ne change pas navKey) : sans ça, la pile reste vide après le lancement
+  // et le premier retour ne suit pas le doigt.
+  useLayoutEffect(() => { if (latest.current) committed.current = latest.current })
   useEffect(() => () => window.clearTimeout(leaveTimer.current), [])
   useEffect(() => {
     if (!s.authed) return
@@ -277,14 +280,14 @@ export default function App() {
         </div>
 
         <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'none' }}>
-          <div style={{ position: 'relative', minHeight: '100%' }}>
+          <div style={{ position: 'relative', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
             {underlay !== null && (
               <div ref={underRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', background: '#F6F4EE', transform: 'translate3d(-30%,0,0)' }}>
                 <div style={contentStyle}>{underlay}</div>
                 <div ref={dimRef} style={{ position: 'absolute', inset: 0, background: '#14162B', opacity: 0.1 }} />
               </div>
             )}
-            <div ref={topRef} style={{ position: 'relative', minHeight: '100%', background: '#F6F4EE' }}>
+            <div ref={topRef} style={{ position: 'relative', flex: '1 0 auto', background: '#F6F4EE' }}>
               <div style={contentStyle}>
                 {leaving && (
                   <div key={'leave-' + leaving.key} aria-hidden="true" className="screen-out-back" style={{ position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'none', padding: 'inherit', boxSizing: 'border-box' }}>{leaving.node}</div>
