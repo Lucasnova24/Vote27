@@ -9,7 +9,7 @@ Ton volontairement neutre : l'app est indépendante, non officielle, sans consig
 
 **Description courte** (≤ 80 caractères)
 ```
-Quiz, affinités et débats pour préparer la présidentielle 2027, en toute neutralité.
+Quiz, affinités et débats pour préparer la présidentielle 2027. Indépendant.
 ```
 
 **Description longue** (≤ 4 000 caractères)
