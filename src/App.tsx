@@ -31,7 +31,7 @@ import NotificationsPrompt from './components/NotificationsPrompt'
 import ConsentDialog from './components/ConsentDialog'
 
 export default function App() {
-  const { state: s, actions } = useAppState()
+  const { state: s, actions: baseActions } = useAppState()
   const isWeb = useIsWeb()
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -111,18 +111,61 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   })
 
+  // Animation de retour façon iOS : la page courante glisse vers la droite avec
+  // une ombre sur son bord gauche, la page précédente revient depuis ~30 % à gauche.
+  const apply = (dx: number) => {
+    const w = window.innerWidth
+    const p = Math.min(1, Math.max(0, dx / w))
+    if (topRef.current) topRef.current.style.transform = `translate3d(${dx}px,0,0)`
+    if (underRef.current) underRef.current.style.transform = `translate3d(${(p - 1) * 30}%,0,0)`
+    if (dimRef.current) dimRef.current.style.opacity = String(0.1 * (1 - p))
+  }
+  const beginDrag = () => {
+    const under = stackRef.current[stackRef.current.length - 1]
+    flushSync(() => setUnderlay(under.node))
+    const top = topRef.current
+    if (top) {
+      top.style.transition = 'none'; top.style.willChange = 'transform'; top.style.overflow = 'hidden'
+      top.style.boxShadow = '-6px 0 18px rgba(20,22,43,.14), -1px 0 0 rgba(20,22,43,.06)'
+    }
+  }
+  const settle = (commit: boolean) => {
+    const w = window.innerWidth
+    const ease = 'transform .32s cubic-bezier(.32,.72,0,1)'
+    busy.current = true
+    void topRef.current?.offsetWidth // valide l'état de départ avant d'animer
+    if (topRef.current) topRef.current.style.transition = ease
+    if (underRef.current) underRef.current.style.transition = ease
+    if (dimRef.current) dimRef.current.style.transition = 'opacity .32s ease'
+    apply(commit ? w : 0)
+    window.setTimeout(() => {
+      if (commit && history.state && 'tab' in history.state) {
+        noAnim.current = true
+        history.back()
+        window.setTimeout(() => { if (busy.current) resetDrag() }, 800)
+      } else resetDrag()
+    }, 340)
+  }
+  // Retour déclenché par un bouton : même animation que le geste.
+  const popBack = (): boolean => {
+    if (busy.current || !stackRef.current.length || !history.state || !('tab' in history.state)) return false
+    beginDrag(); apply(0); settle(true)
+    return true
+  }
+  const actions = {
+    ...baseActions,
+    back: () => { if (!popBack()) baseActions.back() },
+    backToProgrammes: () => {
+      const top = stackRef.current[stackRef.current.length - 1]
+      if (!(top && top.key.startsWith('programmes:') && popBack())) baseActions.backToProgrammes()
+    },
+  }
+
   // Swipe-back interactif : depuis le bord gauche, l'écran suit le doigt et
   // l'écran précédent apparaît dessous (comme Messenger / Instagram sur iOS).
   useEffect(() => {
     let sx = 0, sy = 0, lastX = 0, lastT = 0, vx = 0
     let mode: 'idle' | 'pending' | 'drag' = 'idle'
-    const apply = (dx: number) => {
-      const w = window.innerWidth
-      const p = Math.min(1, Math.max(0, dx / w))
-      if (topRef.current) topRef.current.style.transform = `translate3d(${dx}px,0,0)`
-      if (underRef.current) underRef.current.style.transform = `translate3d(${(p - 1) * 28}%,0,0)`
-      if (dimRef.current) dimRef.current.style.opacity = String(0.14 * (1 - p))
-    }
     const onStart = (e: TouchEvent) => {
       const t = e.touches[0]
       const top = stackRef.current[stackRef.current.length - 1]
@@ -136,13 +179,7 @@ export default function App() {
       if (mode === 'pending') {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
         if (dx > 0 && dx > Math.abs(dy) * 1.2) {
-          const under = stackRef.current[stackRef.current.length - 1]
-          flushSync(() => setUnderlay(under.node))
-          const top = topRef.current
-          if (top) {
-            top.style.transition = 'none'; top.style.willChange = 'transform'; top.style.overflow = 'hidden'
-            top.style.borderRadius = '28px'; top.style.boxShadow = '-10px 0 30px rgba(20,22,43,.22)'
-          }
+          beginDrag()
           mode = 'drag'
         } else { mode = 'idle'; return }
       }
@@ -157,20 +194,7 @@ export default function App() {
       mode = 'idle'
       const w = window.innerWidth
       const dx = Math.max(0, lastX - sx)
-      const commit = dx > w * 0.38 || vx > 0.6
-      const ease = 'transform .24s cubic-bezier(.2,.8,.2,1)'
-      busy.current = true
-      if (topRef.current) topRef.current.style.transition = ease
-      if (underRef.current) underRef.current.style.transition = ease
-      if (dimRef.current) dimRef.current.style.transition = 'opacity .24s ease'
-      apply(commit ? w : 0)
-      window.setTimeout(() => {
-        if (commit && history.state && 'tab' in history.state) {
-          noAnim.current = true
-          history.back()
-          window.setTimeout(() => { if (busy.current) resetDrag() }, 800)
-        } else resetDrag()
-      }, 250)
+      settle(dx > w * 0.38 || vx > 0.6)
     }
     window.addEventListener('touchstart', onStart, { passive: true })
     window.addEventListener('touchmove', onMove, { passive: false })
@@ -255,9 +279,9 @@ export default function App() {
         <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'none' }}>
           <div style={{ position: 'relative', minHeight: '100%' }}>
             {underlay !== null && (
-              <div ref={underRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', background: '#F6F4EE', transform: 'translate3d(-28%,0,0)' }}>
+              <div ref={underRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', background: '#F6F4EE', transform: 'translate3d(-30%,0,0)' }}>
                 <div style={contentStyle}>{underlay}</div>
-                <div ref={dimRef} style={{ position: 'absolute', inset: 0, background: '#14162B', opacity: 0.14 }} />
+                <div ref={dimRef} style={{ position: 'absolute', inset: 0, background: '#14162B', opacity: 0.1 }} />
               </div>
             )}
             <div ref={topRef} style={{ position: 'relative', minHeight: '100%', background: '#F6F4EE' }}>
