@@ -45,10 +45,9 @@ function b64url(data: ArrayBuffer | string): string {
 
 let apnsKey: CryptoKey | null = null
 let apnsJwt: { token: string; at: number } | null = null
+let apnsJwtPending: Promise<string> | null = null
 
-// JWT ES256 signé avec la clé .p8 ; Apple demande de le renouveler entre 20 et 60 min.
-async function apnsToken(): Promise<string> {
-  if (apnsJwt && Date.now() - apnsJwt.at < 40 * 60 * 1000) return apnsJwt.token
+async function signApnsToken(): Promise<string> {
   if (!apnsKey) {
     // Le secret peut contenir de vrais retours à la ligne ou des « \n » littéraux.
     const pem = APNS_KEY_P8!.replace(/\\n/g, '\n')
@@ -64,6 +63,16 @@ async function apnsToken(): Promise<string> {
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, apnsKey, new TextEncoder().encode(unsigned))
   apnsJwt = { token: `${unsigned}.${b64url(sig)}`, at: Date.now() }
   return apnsJwt.token
+}
+
+// JWT ES256 signé avec la clé .p8 ; Apple demande de le renouveler entre 20 et 60 min,
+// et refuse (TooManyProviderTokenUpdates) un jeton régénéré plus d'une fois par 20 min.
+// Les envois sont parallèles : la génération est donc partagée via une promesse unique,
+// sinon chaque envoi concurrent fabriquerait son propre jeton.
+function apnsToken(): Promise<string> {
+  if (apnsJwt && Date.now() - apnsJwt.at < 40 * 60 * 1000) return Promise.resolve(apnsJwt.token)
+  apnsJwtPending ??= signApnsToken().finally(() => { apnsJwtPending = null })
+  return apnsJwtPending
 }
 
 // Envoie une notification à un token ; renvoie 'ok', 'dead' (token à supprimer) ou 'error'.
@@ -97,7 +106,12 @@ async function sendApns(token: string, n: Planning, host: string): Promise<{ res
 
 // Production d'abord (TestFlight / App Store) ; si le token est refusé, on tente le sandbox (builds de dev).
 async function sendApnsAuto(token: string, n: Planning): Promise<{ result: 'ok' | 'dead' | 'error'; reason?: string }> {
-  const prod = await sendApns(token, n, 'api.push.apple.com')
+  let prod = await sendApns(token, n, 'api.push.apple.com')
+  // Erreur passagère côté Apple (limitation, 5xx…) : une seule nouvelle tentative après une courte pause.
+  if (prod.result === 'error') {
+    await new Promise((r) => setTimeout(r, 2000))
+    prod = await sendApns(token, n, 'api.push.apple.com')
+  }
   if (prod.result !== 'bad') return prod as { result: 'ok' | 'dead' | 'error'; reason?: string }
   const sandbox = await sendApns(token, n, 'api.sandbox.push.apple.com')
   if (sandbox.result === 'bad') return { result: 'dead', reason: 'BadDeviceToken' }
@@ -153,6 +167,7 @@ async function broadcast(n: Planning): Promise<number> {
 
   // iOS natif (APNs)
   if (apnsEnabled) {
+    await apnsToken() // un seul jeton, créé avant les envois parallèles
     const deadTokens: string[] = []
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await supabase
