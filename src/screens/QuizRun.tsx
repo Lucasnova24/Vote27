@@ -4,6 +4,7 @@ import { ACCENT } from '../data'
 import { backLink, flowWrap, qSize } from '../styles'
 import QuizReview from '../components/QuizReview'
 import { ChevronLeft } from '../components/Icons'
+import { rateLabel, useSuccessRates } from '../lib/useSuccessRates'
 
 interface Props {
   state: AppState
@@ -13,6 +14,9 @@ interface Props {
 
 export default function QuizRun({ state: s, actions, isWeb }: Props) {
   const total = s.dailyQuiz.length
+  const currentId = s.dailyQuiz[Math.min(s.quizI, Math.max(total - 1, 0))]?.question_id
+  const currentAnswered = !!s.dailyQuiz[Math.min(s.quizI, Math.max(total - 1, 0))]?.my_answered_at
+  const rates = useSuccessRates(currentId && currentAnswered ? [currentId] : [], currentAnswered)
 
   if (total === 0) {
     return (
@@ -76,6 +80,9 @@ export default function QuizRun({ state: s, actions, isWeb }: Props) {
                 <div style={{ fontSize: 15, lineHeight: 1.55, color: '#14162B' }}>
                   {item.explanation || ('Bonne réponse : ' + item.answer)}
                 </div>
+                {rateLabel(rates[item.question_id]) && (
+                  <div className="num" style={{ marginTop: 10, fontSize: 13.5, fontWeight: 600, color: '#6E3A00' }}>{rateLabel(rates[item.question_id])}</div>
+                )}
               </div>
               <button type="button" onClick={actions.next} className="btn" style={{ background: '#A85400' }}>
                 {s.quizI >= total - 1 ? 'Voir mon score' : 'Question suivante'}
