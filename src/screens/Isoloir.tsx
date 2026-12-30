@@ -121,26 +121,13 @@ export default function Isoloir({ state: s, actions, isWeb }: Props) {
     </>
   )
 
-  const colB = (
-    <section className="card" style={{ order: 4, background: '#E8E0FF', borderColor: '#D3C6FA', boxShadow: 'none' }}>
-      <div className="row" style={{ gap: 10, marginBottom: 8 }}>
-        <span style={{ width: 36, height: 36, borderRadius: 12, background: '#6B45D9', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 20.5 12 12 21 3.5 12 12 3Z" /></svg>
-        </span>
-        <h2 className="dsp" style={{ margin: 0, fontSize: 19, fontWeight: 700, color: '#2E1A70' }}>Comment les points sont comptés</h2>
-      </div>
-      <div style={{ fontSize: 14.5, lineHeight: 1.55, color: '#3F238F' }}>Aucune mise, aucun argent. Vote du jour : +15 ◆ au premier bulletin. Quiz : +20 ◆ par bonne réponse.</div>
-    </section>
-  )
-
   return (
     <div className="rise stk" style={{ gap }}>
       <div className="stk" style={{ gap: 8, marginBottom: 4 }}>
         <div className="eyebrow">Isoloir &amp; Programme</div>
         <h1 className="dsp" style={{ margin: 0, fontWeight: 700, lineHeight: 1, fontSize: h1Size(isWeb) }}>Tes votes ouverts</h1>
-        <div style={{ fontSize: 15, color: '#454A66', lineHeight: 1.5 }}>Ce qui est ouvert aujourd'hui, et ce qui est déjà tranché.</div>
       </div>
-      <Grid2 isWeb={isWeb} gap={gap} colA={colA} colB={colB} />
+      <Grid2 isWeb={isWeb} gap={gap} colA={colA} colB={null} />
     </div>
   )
 }
