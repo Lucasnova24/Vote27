@@ -1,7 +1,7 @@
 import type { AppActions } from '../useAppState'
 import type { AppState } from '../types'
 import { ACCENT, CANDS, EVENT_CATEGORY_STYLE } from '../data'
-import { firstRoundCountdownLabel, relativeDateLabel, todayLabelFr } from '../lib/countdown'
+import { relativeDateLabel } from '../lib/countdown'
 import { useAgenda } from '../lib/useAgenda'
 import { debateStarted, tonightDebate, useNow } from '../lib/debate'
 import { gapPage, h1Size } from '../styles'
@@ -150,7 +150,6 @@ export default function Accueil({ state: s, actions, isWeb }: Props) {
   return (
     <div className="rise stk" style={{ gap }}>
       <div className="stk" style={{ gap: 8, marginBottom: 4 }}>
-        <div className="eyebrow">{todayLabelFr() + ' · ' + firstRoundCountdownLabel()}</div>
         <h1 className="dsp" style={{ margin: 0, fontWeight: 700, lineHeight: 1, fontSize: h1Size(isWeb) }}>Accueil</h1>
       </div>
       <HomeBanner />

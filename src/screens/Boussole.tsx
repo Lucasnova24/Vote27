@@ -111,7 +111,6 @@ export default function Boussole({ state: s, actions, isWeb }: Props) {
           <div className="stk" style={{ gap: 8 }}>
             <div className="eyebrow" style={{ color: '#3F238F' }}>Résultat</div>
             <h1 className="dsp" style={{ margin: 0, fontSize: h1Size(isWeb), lineHeight: 1.02, fontWeight: 700 }}>Ton profil politique</h1>
-            <div style={{ fontSize: 14.5, color: '#454A66', lineHeight: 1.5 }}>Les candidats les plus proches de tes réponses.</div>
           </div>
 
           <div className="stk" style={{ gap: 10 }}>
@@ -143,7 +142,6 @@ export default function Boussole({ state: s, actions, isWeb }: Props) {
                         <span className="dsp num" style={{ fontSize: 18, fontWeight: 800 }}>{pct.toFixed(0) + ' %'}</span>
                       </div>
                       <div className="bar"><i style={{ width: pct + '%', background: cs.color }} /></div>
-                      <div style={{ fontSize: 12, color: '#5C617B' }}>{'sur ' + row.nb_questions_communes + ' affirmations comparables'}</div>
                     </div>
                   )
                 })}
