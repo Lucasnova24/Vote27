@@ -1,9 +1,11 @@
 import type { DailyQuizRow } from '../lib/dbTypes'
+import { rateLabel, useSuccessRates } from '../lib/useSuccessRates'
 
 // Read-only recap of a quiz day: each question with the user's pick, the
 // right answer and the explanation (get_daily_quiz only sends answer and
 // explanation for questions the user has answered).
 export default function QuizReview({ items }: { items: DailyQuizRow[] }) {
+  const rates = useSuccessRates(items.filter((i) => i.my_answered_at).map((i) => i.question_id))
   return (
     <div className="stk" style={{ gap: 14 }}>
       {items.map((item, n) => {
@@ -39,6 +41,9 @@ export default function QuizReview({ items }: { items: DailyQuizRow[] }) {
               })}
               {item.mode === 'libre' && item.answer && <div style={{ fontSize: 15, fontWeight: 700 }}>{'Réponse : ' + item.answer}</div>}
             </div>
+            {rateLabel(rates[item.question_id]) && (
+              <div className="num" style={{ fontSize: 13.5, fontWeight: 600, color: '#454A66' }}>{rateLabel(rates[item.question_id])}</div>
+            )}
             {item.explanation && (
               <div style={{ fontSize: 14.5, lineHeight: 1.55, padding: '12px 14px', borderRadius: 14, background: '#FFF4DA', color: '#14162B' }}>{item.explanation}</div>
             )}
