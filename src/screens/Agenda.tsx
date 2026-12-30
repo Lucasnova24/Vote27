@@ -168,15 +168,24 @@ export default function Agenda({ state: s, actions, isWeb }: Props) {
       </div>
 
       {candOptions.length > 0 && (
-        <div role="group" aria-label="Filtrer par candidat" style={{ order: 1, display: 'flex', gap: 8, overflowX: 'auto', margin: isWeb ? 0 : '0 -16px', padding: isWeb ? 0 : '0 16px' }}>
-          {[['', 'Tous les candidats'] as [string, string]].concat(candOptions).map(([slug, name]) => {
-            const active = (candFilter ?? '') === slug
-            return (
-              <button key={slug || 'all'} type="button" onClick={() => setCandFilter(slug || null)} className="chip" aria-pressed={active} style={{ flex: 'none', background: active ? '#14162B' : '#fff', color: active ? '#fff' : '#454A66', borderColor: active ? '#14162B' : '#DDD7C9' }}>
-                {name}
-              </button>
-            )
-          })}
+        <div style={{ order: 1, position: 'relative', alignSelf: 'flex-start', maxWidth: '100%' }}>
+          <select
+            aria-label="Filtrer par candidat"
+            value={candFilter ?? ''}
+            onChange={(ev) => setCandFilter(ev.target.value || null)}
+            className="chip"
+            style={{
+              appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer', maxWidth: '100%',
+              padding: '0 40px 0 18px',
+              background: candFilter ? '#14162B' : '#fff', color: candFilter ? '#fff' : '#454A66',
+              borderColor: candFilter ? '#14162B' : '#DDD7C9',
+            }}
+          >
+            {[['', 'Tous les candidats'] as [string, string]].concat(candOptions).map(([slug, name]) => (
+              <option key={slug || 'all'} value={slug} style={{ background: '#fff', color: '#14162B' }}>{name}</option>
+            ))}
+          </select>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={candFilter ? '#fff' : '#454A66'} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}><path d="m6 9 6 6 6-6" /></svg>
         </div>
       )}
 
